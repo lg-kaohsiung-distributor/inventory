@@ -234,11 +234,11 @@ function ocr_(p) {
     var boundary = 'xxinvxx', meta = JSON.stringify({ name: 'ocr_' + Date.now(), mimeType: 'application/vnd.google-apps.document' });
     var body = Utilities.newBlob('--' + boundary + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n' + meta + '\r\n--' + boundary + '\r\nContent-Type: ' + mime + '\r\n\r\n').getBytes()
       .concat(bytes).concat(Utilities.newBlob('\r\n--' + boundary + '--').getBytes());
-    var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&ocrLanguage=zh-TW', {
+    var res = UrlFetchApp.fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', {
       method: 'post', contentType: 'multipart/related; boundary=' + boundary, payload: body,
       headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true
     });
-    if (res.getResponseCode() >= 300) return { ok: false, msg: '辨識服務錯誤 ' + res.getResponseCode() };
+    if (res.getResponseCode() >= 300) return { ok: false, msg: '辨識服務錯誤 ' + res.getResponseCode() + ' ' + res.getContentText().slice(0, 300) };
     var fid = JSON.parse(res.getContentText()).id;
     var text = DocumentApp.openById(fid).getBody().getText();
     DriveApp.getFileById(fid).setTrashed(true);
