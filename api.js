@@ -1,5 +1,5 @@
 /* 尚合雅庫存（測試版）共用：後端網址與讀寫 */
-window.API_URL = '';
+window.API_URL = 'https://script.google.com/macros/s/AKfycbyEOMXwiNpFS5KuKna1Y3R9561BfoHe-Inp-IUwjKwnyUt9GK0VBtwa-eEq3Bq4OxuNeA/exec';
 window.inv = (function () {
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function get(params) {
