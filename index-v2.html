@@ -5,57 +5,73 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>尚合雅 庫存（測試版）</title>
-<meta name="theme-color" content="#121416">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#FAF7F2">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#eef0f2;--dim:#a9b0b8;--gold:#f0c35a;--ok:#3ddc84;--bad:#ff6a5a;--warn:#ffb24a;--line:#2f353c}
+:root{color-scheme:light;--bg:#FAF7F2;--surface:#fff;--sunk:#F3EEE6;--ink:#2B2926;--mute:#7A746B;--line:#E8E1D5;--accent:#1F3A68;--accent-soft:#E8EDF5;--sand:#D6B98C;--sand-soft:#F4EAD9;--ok:#3F6B4C;--ok-bg:#E6EEE6;--warn:#8A5F1E;--warn-bg:#F6EAD3;--bad:#A33B33;--bad-bg:#F6E3E0;
+--shadow:0 1px 2px rgba(60,48,30,.04),0 10px 28px rgba(60,48,30,.06);--fb:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;--fn:"IBM Plex Sans","Noto Sans TC",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 80% 0%,rgba(240,195,90,.14),transparent 45%),repeating-linear-gradient(90deg,transparent 0 calc(25% - 4px),rgba(240,195,90,.07) calc(25% - 4px) 25%),#111315;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);max-width:980px;margin:0 auto}
-.n{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0;min-height:100dvh;color:var(--ink);font:15px/1.6 var(--fb);-webkit-font-smoothing:antialiased;background:var(--bg)}
+.n{font-family:var(--fn);font-variant-numeric:tabular-nums}
 a{color:inherit}
-:focus-visible{outline:2px solid #55d9ff;outline-offset:2px}
-.top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
-.test{background:var(--warn);color:#1a1200;border-radius:99px;padding:1px 8px;font-weight:700;font-size:12px}
-h1{font-size:clamp(40px,10vw,84px);line-height:1;font-weight:900;margin:14px 0 6px}
-h1 span{color:var(--gold)}
-.lead{margin:0 0 18px;color:#d5dade;font-size:clamp(15px,2.2vw,19px)}
-.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
-.nums a{text-decoration:none;border-top:3px solid var(--gold);padding-top:6px}
-.nums b{display:block;font:900 clamp(40px,10vw,76px)/1 Inter}
-.nums span{font-size:13px;color:var(--dim)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 18px 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.mark{font:italic 800 19px/1 var(--fn);color:var(--accent);border-bottom:3px solid var(--sand);padding:0 2px 3px;letter-spacing:-.04em;white-space:nowrap}
+.brand-n{font-size:11px;color:var(--mute);letter-spacing:.14em;line-height:1.3;text-transform:uppercase}
+.demotag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:4px;background:var(--sand);color:#4A3714;font-weight:700;letter-spacing:.08em;line-height:16px;font-size:11px}
+header h1{margin:0;font-size:15px;font-weight:700;line-height:1.35}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px calc(env(safe-area-inset-bottom) + 28px);display:grid;gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:var(--shadow)}
+.lb{color:var(--mute);font-size:13px}
+.lead{margin:2px 0 0;color:var(--mute);font-size:13px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.nums a{text-decoration:none;background:var(--sunk);border-radius:14px;padding:10px 14px}
+.nums b{display:block;font:600 34px/1.15 var(--fn);letter-spacing:-.02em}
+.nums span{font-size:12px;color:var(--mute)}
 .acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.acts a{display:flex;flex-direction:column;justify-content:space-between;min-height:110px;border-radius:20px;padding:14px;text-decoration:none;background:#1b1e22;border:1px solid var(--line)}
-.acts a.big{grid-column:span 2;background:var(--gold);color:#16130b;border:0;min-height:120px}
-.acts b{font-size:22px;font-weight:900}
-.acts small{font-size:13px;opacity:.8}
-.acts svg{width:30px;height:30px}
-.low{margin-top:14px;border:1px solid var(--bad);border-radius:14px;padding:10px 14px;font-size:14px;display:none}
-.low b{color:var(--bad)}
+.acts a{display:flex;gap:12px;align-items:center;min-height:84px;border-radius:20px;padding:14px 16px;text-decoration:none;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.acts a.big{grid-column:span 2;background:var(--accent);color:#fff;border-color:var(--accent)}
+.acts b{font-size:16px;font-weight:700}
+.acts small{font-size:12px;opacity:.75}
+.acts svg{width:28px;height:28px;flex:none;color:var(--accent)}
+.acts a.big svg{color:#fff}
+.low{border-radius:14px;padding:10px 14px;font-size:14px;display:none;background:var(--bad-bg);color:var(--bad)}
+.low b{font-weight:700}
 .no-resv .rv{display:none!important}
 .no-resv .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media(min-width:760px){.no-resv .acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:760px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}.acts a.big{grid-column:span 1}}
+@media(min-width:760px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}.acts a.big{grid-column:span 1}.no-resv .acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.lh{font-size:12px;color:var(--mute);letter-spacing:.1em;margin:6px 2px -4px;font-weight:700}.lh span{font-weight:400;letter-spacing:0;margin-left:8px}
+.acts a.big2{grid-column:span 2}
+.acts.later a{border:1.5px dashed var(--sand);background:transparent;box-shadow:none;min-height:70px}
+@media(min-width:760px){.acts{grid-template-columns:repeat(2,minmax(0,1fr))!important}.acts a.big{grid-column:span 1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-<body class="no-resv">
-<div class="top"><b style="color:var(--gold)">尚合雅</b> 庫存系統 <span class="test">測試版・全部是測試資料</span></div>
-<h1>庫存，<br><span>一掃就準</span></h1>
-<p class="lead">進貨、<span class="rv">預訂、</span>銷貨都在手機上按，可賣數量自己算好。</p>
-
+<body>
+<header><div class="brand"><span class="mark">尚合雅</span><span><span class="brand-n">Shang He Ya<span class="demotag">測試版</span></span><h1>庫存首頁</h1></span></div></header>
+<div class="wrap">
+<section class="card">
+  <div class="lb">全部是測試資料</div>
+  <p class="lead">進貨、<span class="rv">預訂、</span>銷貨都在手機上按，可賣數量自己算好。</p>
 <div class="nums">
   <a href="app-v2.html#stock"><b class="n" id="nAv">–</b><span>台可賣</span></a>
   <a href="app-v2.html#log"><b class="n" id="nToday">–</b><span>今天進出（台）</span></a>
   <a class="rv" href="app-v2.html#resv"><b class="n" id="nResv">–</b><span>張預訂保留中</span></a>
 </div>
+</section>
 
 <div class="acts">
-  <a class="big" href="app-v2.html#scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg><div><b>掃碼進出庫</b><br><small>相機、掃描槍或手打都可以</small></div></a>
+  <a class="big" href="app-v2.html#stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5zM3 8l9 5 9-5M12 13v10"/></svg><div><b>庫存狀況</b><br><small>每個商品現有、可賣多少</small></div></a>
+  <a class="big2" href="app-v2.html#scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg><div><b>掃碼進出庫</b><br><small>相機、掃描槍或手打都可以</small></div></a>
+</div>
+<div class="lh">之後討論<span>排在庫存、掃碼之後，目前可以先試用</span></div>
+<div class="acts later">
   <a href="app-v2.html#ocr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><div><b>截圖抓單號</b><br><small>OR／CT 自動找出</small></div></a>
-  <a class="rv" href="app-v2.html#resv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div><b>開預訂單</b><br><small>先保留庫存</small></div></a>
-  <a href="app-v2.html#stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5zM3 8l9 5 9-5M12 13v10"/></svg><div><b>看庫存</b><br><small>可賣<span class="rv">、已預訂</span></small></div></a>
+  <a href="app-v2.html#resv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div><b>開預訂單</b><br><small>先保留庫存</small></div></a>
 </div>
 <div class="low" id="low"></div>
+</div>
 
 <script src="api.js?v=2"></script>
 <script>
