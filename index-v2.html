@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>尚合雅 庫存（測試版）</title>
+<meta name="theme-color" content="#121416">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#eef0f2;--dim:#a9b0b8;--gold:#f0c35a;--ok:#3ddc84;--bad:#ff6a5a;--warn:#ffb24a;--line:#2f353c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100dvh;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;background:radial-gradient(circle at 80% 0%,rgba(240,195,90,.14),transparent 45%),repeating-linear-gradient(90deg,transparent 0 calc(25% - 4px),rgba(240,195,90,.07) calc(25% - 4px) 25%),#111315;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 18px calc(env(safe-area-inset-bottom) + 16px);max-width:980px;margin:0 auto}
+.n{font-family:Inter,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid #55d9ff;outline-offset:2px}
+.top{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--dim)}
+.test{background:var(--warn);color:#1a1200;border-radius:99px;padding:1px 8px;font-weight:700;font-size:12px}
+h1{font-size:clamp(40px,10vw,84px);line-height:1;font-weight:900;margin:14px 0 6px}
+h1 span{color:var(--gold)}
+.lead{margin:0 0 18px;color:#d5dade;font-size:clamp(15px,2.2vw,19px)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.nums a{text-decoration:none;border-top:3px solid var(--gold);padding-top:6px}
+.nums b{display:block;font:900 clamp(40px,10vw,76px)/1 Inter}
+.nums span{font-size:13px;color:var(--dim)}
+.acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.acts a{display:flex;flex-direction:column;justify-content:space-between;min-height:110px;border-radius:20px;padding:14px;text-decoration:none;background:#1b1e22;border:1px solid var(--line)}
+.acts a.big{grid-column:span 2;background:var(--gold);color:#16130b;border:0;min-height:120px}
+.acts b{font-size:22px;font-weight:900}
+.acts small{font-size:13px;opacity:.8}
+.acts svg{width:30px;height:30px}
+.low{margin-top:14px;border:1px solid var(--bad);border-radius:14px;padding:10px 14px;font-size:14px;display:none}
+.low b{color:var(--bad)}
+.no-resv .rv{display:none!important}
+.no-resv .nums{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){.no-resv .acts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.acts{grid-template-columns:repeat(4,minmax(0,1fr))}.acts a.big{grid-column:span 1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body class="no-resv">
+<div class="top"><b style="color:var(--gold)">尚合雅</b> 庫存系統 <span class="test">測試版・全部是測試資料</span></div>
+<h1>庫存，<br><span>一掃就準</span></h1>
+<p class="lead">進貨、預訂、銷貨都在手機上按，可賣數量自己算好。</p>
+
+<div class="nums">
+  <a href="app-v2.html#stock"><b class="n" id="nAv">–</b><span>台可賣</span></a>
+  <a href="app-v2.html#log"><b class="n" id="nToday">–</b><span>今天進出（台）</span></a>
+  <a class="rv" href="app-v2.html#resv"><b class="n" id="nResv">–</b><span>張預訂保留中</span></a>
+</div>
+
+<div class="acts">
+  <a class="big" href="app-v2.html#scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg><div><b>掃碼進出庫</b><br><small>相機、掃描槍或手打都可以</small></div></a>
+  <a href="app-v2.html#ocr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><div><b>截圖抓單號</b><br><small>OR／CT 自動找出</small></div></a>
+  <a class="rv" href="app-v2.html#resv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg><div><b>開預訂單</b><br><small>先保留庫存</small></div></a>
+  <a href="app-v2.html#stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5zM3 8l9 5 9-5M12 13v10"/></svg><div><b>看庫存</b><br><small>可賣、已預訂</small></div></a>
+</div>
+<div class="low" id="low"></div>
+
+<script src="api.js?v=2"></script>
+<script>
+{
+const E=inv.esc;
+if(window.API_URL) inv.get({a:'state'}).then(d=>{
+  if(!d.ok) return;
+  document.getElementById('nAv').textContent=d.stock.reduce((a,s)=>a+s.av,0);
+  const t=d.today||{}; document.getElementById('nToday').textContent=(t['進貨']||0)+(t['銷貨']||0)+(t['退貨']||0);
+  document.getElementById('nResv').textContent=d.resvs.length;
+  const low=d.stock.filter(s=>s.low);
+  if(low.length){ const el=document.getElementById('low'); el.style.display='block'; el.innerHTML='<b>庫存偏低</b>：'+low.map(s=>E(s.name)+' 可賣 '+s.av).join('、'); }
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
