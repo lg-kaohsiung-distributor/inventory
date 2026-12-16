@@ -115,6 +115,8 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .navh{display:none}
 nav button.later{opacity:.6}nav button.later.on{opacity:1}
 .later-note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}
+/* 嵌在分潤系統裡時：藏掉自己的標頭品牌 */
+.embed header .brand{display:none}.embed header{justify-content:flex-end;padding-top:8px;padding-bottom:8px}
 /* 電腦：左側選單，同分潤系統 */
 @media(min-width:900px){
  body{grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
@@ -130,6 +132,7 @@ nav button.later{opacity:.6}nav button.later.on{opacity:1}
 </style>
 </head>
 <body>
+<script>if(window.top!==window.self)document.body.classList.add("embed")</script>
 <header>
   <a class="brand" href="index-v2.html" title="回首頁"><span class="mark">尚合雅</span><span><span class="brand-n">Shang He Ya<span class="demotag">測試版</span></span><h1>庫存</h1></span></a>
   <input id="who" placeholder="操作人" aria-label="操作人名字" maxlength="20">
