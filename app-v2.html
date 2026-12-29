@@ -25,7 +25,6 @@ header{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset
 .brand-n{font-size:11px;color:var(--mute);letter-spacing:.14em;line-height:1.3;text-transform:uppercase}
 .demotag{display:inline-block;margin-left:4px;padding:0 6px;border-radius:4px;background:var(--sand);color:#4A3714;font-weight:700;letter-spacing:.08em;line-height:16px;font-size:11px}
 header h1{margin:0;font-size:15px;font-weight:700;line-height:1.35}
-#who{width:7em;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:13px;min-height:0}
 
 main{overflow:auto;padding:14px 16px 28px;max-width:760px;width:100%;margin:0 auto}
 .tab{display:none;animation:in .2s ease}
@@ -56,7 +55,7 @@ input,select{width:100%;min-height:44px;background:var(--surface);border:1px sol
 .li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
 .li:last-child{border:0}
 .ty{display:inline-flex;align-items:center;padding:0 9px;border-radius:99px;font-size:12px;line-height:22px;font-weight:500;white-space:nowrap}
-.ty.進貨,.ty.退貨{background:var(--ok-bg);color:var(--ok)}.ty.銷貨{background:var(--bad-bg);color:var(--bad)}.ty.盤點調整{background:#EEE9E0;color:#6B655C}
+.ty.作廢{background:#EEE9E0;color:#6B655C}.ty.進貨,.ty.退貨{background:var(--ok-bg);color:var(--ok)}.ty.銷貨{background:var(--bad-bg);color:var(--bad)}.ty.盤點調整{background:#EEE9E0;color:#6B655C}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .kpis div{background:var(--sunk);border-radius:12px;padding:8px 12px;text-align:left}
 .kpis b{display:block;font:600 22px var(--fn)}
@@ -65,14 +64,13 @@ input,select{width:100%;min-height:44px;background:var(--surface);border:1px sol
 .drop img{max-width:100%;max-height:200px;border-radius:10px;margin-top:8px}
 .chip{display:inline-block;border:1px solid var(--line);color:var(--accent);border-radius:99px;padding:4px 12px;margin:3px;font:600 14px var(--fn);background:var(--surface)}
 
-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--surface);padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);position:relative}
 nav button svg{width:22px;height:22px}
 nav button.on{color:var(--accent);font-weight:700}
 nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 3px 3px;background:var(--sand)}
 /* 預訂功能開關：body 拿掉 no-resv 就恢復顯示 */
 .no-resv .rv{display:none!important}
-.no-resv nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 .no-resv .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-size:13px;z-index:9;max-width:90vw;display:none}
 /* 庫存狀況 */
@@ -84,7 +82,7 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .sum b{display:block;font:600 24px/1.2 var(--fn)}.sum small{font-size:12px;color:var(--mute)}
 .sum .bad b{color:var(--bad)}
 #sq{margin-bottom:10px}
-.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .chips button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 13px;font-size:14px;white-space:nowrap}
 .chips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 .chips button i{font-style:normal;opacity:.7;margin-left:4px;font-family:var(--fn)}
@@ -101,6 +99,54 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .sr .c{display:none}
 .det{padding:4px 16px 12px;background:var(--bg);border-bottom:1px solid var(--line);font-size:13px;color:var(--mute)}
 .det .sn{display:inline-block;font-family:var(--fn);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:0 8px;margin:4px 4px 0 0;color:var(--ink)}
+/* 進貨點收、出貨 */
+.ib{border:1px solid var(--line);background:var(--surface);color:var(--mute);border-radius:99px;width:26px;height:26px;font:600 13px/1 var(--fn);flex:none;padding:0}
+.seg{display:inline-flex;background:var(--sunk);border-radius:99px;padding:3px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:99px;padding:5px 16px;font-size:13px;color:var(--mute);min-height:32px}
+.seg button.on{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(60,48,30,.14)}
+.vw{position:relative;border-radius:14px;overflow:hidden;background:#000;margin-bottom:10px;display:none}
+.vw.on{display:block}.vw video{display:block;width:100%;height:46vh;max-height:380px;object-fit:cover}
+.vw::after{content:"";position:absolute;left:8%;right:8%;top:22%;bottom:22%;border:2px solid rgba(255,255,255,.75);border-radius:12px;pointer-events:none}
+.vw .fl{position:absolute;left:10px;right:10px;bottom:10px;z-index:2;background:rgba(30,28,25,.82);color:#fff;border-radius:10px;padding:7px 12px;font-size:13px}
+.vw .fl:empty{display:none}.vw .fl.g{background:#2F5E3D}.vw .fl.b{background:#8E2F28}
+.vw .tl{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:6px}.vw .tl button{border:0;border-radius:99px;padding:6px 14px;font-size:13px;background:rgba(255,255,255,.92);color:#222}
+.wk{border:1px solid var(--sand);background:var(--sand-soft);border-radius:14px;padding:12px;margin-top:10px}
+.wk b{display:block;overflow-wrap:anywhere}.wk small{font-size:13px;color:var(--warn)}
+.wk .row{margin-top:8px}.wk .btn{min-height:40px;font-size:13px;padding:6px 12px;flex:1 1 auto}
+.btn.t{border:0;background:none;color:var(--accent);font-weight:500;font-size:13px;min-height:36px;padding:4px 8px}
+.lh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.lh b{flex:1;font-size:16px}
+.it{padding:12px 0;border-bottom:1px solid var(--line)}
+.it .a{display:flex;gap:10px;align-items:center}.it .a>div:first-child{flex:1}
+.it .a b{font-weight:700;overflow-wrap:anywhere}.it .a small{display:block;color:var(--mute);font-size:12px;overflow-wrap:anywhere}
+.it .q{font:600 16px var(--fn);white-space:nowrap}
+.st{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.st button{border:0;background:none;width:38px;height:36px;font-size:16px}.st span{min-width:26px;text-align:center;font:600 15px var(--fn)}
+.it .x{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center;font-size:13px;color:var(--mute)}
+.sn2{display:inline-flex;align-items:center;gap:2px;font:500 13px var(--fn);background:var(--sunk);border-radius:8px;padding:0 0 0 9px;color:var(--ink)}
+.sn2 button{border:0;background:none;color:var(--mute);width:30px;height:30px;font-size:15px}
+.ex{width:64px;min-height:36px;padding:4px 8px;text-align:center;font-family:var(--fn)}
+.tg{display:inline-flex;border-radius:99px;padding:0 9px;font-size:12px;line-height:22px;font-weight:500}
+.tg.g{background:var(--ok-bg);color:var(--ok)}.tg.b{background:var(--bad-bg);color:var(--bad)}.tg.w{background:var(--warn-bg);color:var(--warn)}
+.fl2 input,.fl2 select{min-height:42px;font-size:15px}
+.er{color:var(--bad);font-size:13px;margin-top:6px}
+.emp{color:var(--mute);text-align:center;padding:18px 8px;margin:0;font-size:13px}
+.det .row{margin-top:10px}.det .btn{min-height:38px;font-size:13px;padding:5px 10px;flex:1 1 auto}
+.lt{display:block;width:100%;text-align:left;border:0;background:none;padding:12px 0;border-bottom:1px solid var(--line)}
+.lt .a{display:flex;gap:10px;align-items:flex-start}.lt .a>div{flex:1;font-size:15px;overflow-wrap:anywhere}.lt small{color:var(--mute);font-size:12px}
+.lt.v .a>div{text-decoration:line-through;color:var(--mute)}
+.ld{background:var(--bg);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;overflow-wrap:anywhere}
+.later2{display:flex;gap:4px 14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:18px 2px 0}.later2 a{color:var(--accent)}
+.basic .adv{display:none!important}
+.basic .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.basic .sum{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fl2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:12px}
+dialog{border:0;padding:0;border-radius:20px;width:min(480px,calc(100vw - 24px));max-height:min(86dvh,720px);background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(40,30,15,.3)}
+dialog::backdrop{background:rgba(40,34,26,.45)}
+.db{padding:18px;overflow:auto;max-height:min(86dvh,720px)}.db h3{margin:0 0 6px;font-size:16px}.db p{margin:6px 0;font-size:15px}
+.db ol{padding-left:20px;margin:8px 0}.db li{margin:8px 0;font-size:15px}
+.pk{max-height:46dvh;overflow:auto;margin-top:8px;border:1px solid var(--line);border-radius:12px}
+.pk button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;font-size:15px}.pk small{display:block;color:var(--mute);font-size:12px}
+.ck{display:flex;gap:10px;align-items:center;padding:8px 0;font:500 15px var(--fn);color:var(--ink);margin:0;border-bottom:1px solid var(--line)}.ck input{width:20px;min-height:20px;height:20px;padding:0}
 @media(min-width:900px){
  main{max-width:1000px}
  .th{display:grid;padding:8px 16px;font-size:12px;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -111,53 +157,61 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
  .sr .c{display:block;text-align:right;font-family:var(--fn);font-size:15px}
  .sr .av{grid-row:auto;grid-column:auto}.sr .av small{display:none}.sr .av b{font-size:18px}
  .sr .nm small{display:inline;margin-left:8px}
+ .fl2{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .basic .th,.basic .sr{grid-template-columns:minmax(0,1fr) 96px}
+ .basic .sr .c,.basic .th .c2{display:none}
 }
-.navh{display:none}
-nav button.later{opacity:.6}nav button.later.on{opacity:1}
+.basic .sr .ln,.basic .th,.basic .sr .av small{display:none}
+.basic .sr{padding:10px 16px}.basic .sr .av{grid-row:auto}.basic .sr .av b{font-size:20px}
 .later-note{background:var(--warn-bg);color:var(--warn);border-radius:12px;padding:8px 12px;font-size:13px;margin:0 0 12px}
-/* 嵌在分潤系統裡時：藏掉自己的標頭品牌 */
-.embed header .brand{display:none}.embed header{justify-content:flex-end;padding-top:8px;padding-bottom:8px}
+/* 嵌在分潤系統裡時：藏掉自己的標頭 */
+.embed header{display:none}
 /* 電腦：左側選單，同分潤系統 */
 @media(min-width:900px){
  body{grid-template-columns:208px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  header{grid-column:1/-1;padding-left:24px;padding-right:24px}
- nav,.no-resv nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-self:start;border:0;background:none;padding:16px 14px;gap:2px}
+ nav{grid-column:1;grid-row:2;display:flex;flex-direction:column;align-self:start;border:0;background:none;padding:16px 14px;gap:2px}
  nav button{flex-direction:row;justify-content:flex-start;gap:10px;min-height:0;padding:11px 14px;border-radius:12px;font-size:15px}
  nav button.on{background:var(--sunk)}
  nav button.on::before{display:none}
- .navh{display:block;font-size:11px;color:var(--mute);letter-spacing:.12em;margin:14px 14px 2px}
  main{grid-column:2;grid-row:2;margin:0;padding:18px 18px 48px}
  .toast{bottom:28px}
 }
 </style>
 </head>
 <body>
-<script>if(window.top!==window.self)document.body.classList.add("embed")</script>
+<script>if(!/[?&]more=1/.test(location.search))document.body.classList.add('basic','no-resv');if(window.top!==window.self)document.body.classList.add("embed")</script>
 <header>
   <a class="brand" href="index-v2.html" title="回首頁"><span class="mark">尚合雅</span><span><span class="brand-n">Shang He Ya<span class="demotag">測試版</span></span><h1>庫存</h1></span></a>
-  <input id="who" placeholder="操作人" aria-label="操作人名字" maxlength="20">
 </header>
 
 <main>
-  <!-- 掃碼 -->
-  <section class="tab" id="t-scan">
-    <h2>掃碼進出庫</h2>
-    <p class="sub">掃箱子或機身條碼；用掃描槍或手打也可以。</p>
+  <!-- 進貨點收 -->
+  <section class="tab" id="t-in">
+    <div class="shd"><h2>進貨點收</h2><button class="ib" data-help="in" aria-label="說明">i</button></div>
+    <div class="seg adv" id="inKind"><button data-k="進貨" class="on">進貨</button><button data-k="退貨">客戶退貨</button></div>
     <div class="card">
-      <div id="reader"></div>
-      <div class="row" style="margin-top:8px"><button class="btn p" id="camOn">開相機掃描</button><button class="btn" id="camOff" style="display:none">關相機</button></div>
-      <label for="code">條碼內容（序號或型號）</label>
-      <div class="row"><input id="code" autocomplete="off" autocapitalize="characters" placeholder="例：T00WU0000001 或 WD-S18NW"><button class="btn" id="codeGo" style="flex:0 0 auto">查</button></div>
-      <div class="msg" id="scanMsg"></div>
+      <div class="vw" id="in-vw"><video id="in-v" playsinline muted></video><div class="tl"><button id="in-tor" hidden>補光</button><button data-camoff="in">關相機</button></div><div class="fl" id="in-fl" aria-live="polite"></div></div>
+      <div class="row" id="in-cb"><button class="btn p" data-cam="in">開相機掃碼</button><label class="btn" style="margin:0;color:var(--ink);text-align:center;display:grid;place-items:center;cursor:pointer">用照片讀<input type="file" accept="image/*" data-photo="in" style="display:none"></label></div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="in-code" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="條碼、序號或型號" placeholder="或輸入條碼、序號、型號" maxlength="80"><button class="btn" data-code="in" style="flex:0 0 auto">加入</button></div>
+      <div class="msg" id="in-msg" aria-live="polite"></div>
+      <div id="in-wk"></div>
     </div>
-    <div class="card hit" id="moveCard">
-      <label for="mModel">型號</label><select id="mModel"></select>
-      <div class="row"><div><label for="mSerial">序號（可空白）</label><input id="mSerial" autocapitalize="characters" maxlength="20"></div><div style="flex:0 0 6.5em"><label for="mQty">數量</label><input id="mQty" type="number" inputmode="numeric" min="1" max="999" value="1"></div></div>
-      <label for="mResv" class="rv">對應預訂單（銷貨時選；沒有就留空）</label><select id="mResv" class="rv"></select>
-      <label for="mOrder">訂單號（可空白）</label><input id="mOrder" autocapitalize="characters" maxlength="20" placeholder="OR…">
-      <div class="row" style="margin-top:12px"><button class="btn in" data-mv="進貨">進貨</button><button class="btn out" data-mv="銷貨">銷貨</button><button class="btn in" data-mv="退貨">退貨</button></div>
-      <div class="msg" id="mvMsg"></div>
+    <div class="card" id="in-list"></div>
+  </section>
+
+  <!-- 出貨 -->
+  <section class="tab" id="t-out">
+    <div class="shd"><h2>出貨</h2><button class="ib" data-help="out" aria-label="說明">i</button></div>
+    
+    <div class="card">
+      <div class="vw" id="out-vw"><video id="out-v" playsinline muted></video><div class="tl"><button id="out-tor" hidden>補光</button><button data-camoff="out">關相機</button></div><div class="fl" id="out-fl" aria-live="polite"></div></div>
+      <div class="row" id="out-cb"><button class="btn p" data-cam="out">開相機掃碼</button><label class="btn" style="margin:0;color:var(--ink);text-align:center;display:grid;place-items:center;cursor:pointer">用照片讀<input type="file" accept="image/*" data-photo="out" style="display:none"></label></div>
+      <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="out-code" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="條碼、序號或型號" placeholder="或輸入條碼、序號、型號" maxlength="80"><button class="btn" data-code="out" style="flex:0 0 auto">加入</button></div>
+      <div class="msg" id="out-msg" aria-live="polite"></div>
+      <div id="out-wk"></div>
     </div>
+    <div class="card" id="out-list"></div>
   </section>
 
   <!-- 截圖 -->
@@ -190,135 +244,345 @@ nav button.later{opacity:.6}nav button.later.on{opacity:1}
 
   <!-- 庫存 -->
   <section class="tab" id="t-stock">
-    <div class="shd"><h2>庫存狀況</h2><span class="upd" id="sUpd"></span><button class="btn sm" id="sRe">重新整理</button></div>
+    <div class="shd"><h2>庫存狀況</h2><button class="btn sm" data-help="start">怎麼試用</button><span class="upd" id="sUpd"></span><button class="btn sm" id="sRe">重新整理</button></div>
     <div class="sum" id="sSum"></div>
-    <input id="sq" type="search" placeholder="搜尋品名或型號">
-    <div class="chips" id="sChips"></div>
+    <div class="fl2"><input id="sq" type="search" placeholder="搜尋型號" aria-label="搜尋型號" style="margin:0"><select id="sCat" aria-label="分類"></select></div>
     <div id="sList"></div>
-    <p class="sub" style="margin-top:10px">可賣<span class="rv"> ＝ 現有 − 已預訂</span>。可賣數量到安全庫存以下，會標成「偏低」。點一列可以看在庫序號。</p>
+    <p class="sub" style="margin-top:10px">點一列可以看在庫序號，也可以從那裡進貨、出貨。</p>
+    <div class="later2"><button class="btn sm" id="addP">＋ 新增商品</button><span class="adv">之後討論：</span><a class="adv" href="#resv">預訂單</a><a class="adv" href="#ocr">截圖抓單號</a></div>
   </section>
 
   <!-- 紀錄 -->
   <section class="tab" id="t-log">
-    <h2>今天與最近紀錄</h2>
+    <div class="shd"><h2>進出紀錄</h2></div>
     <div class="card"><div class="kpis" id="kp"></div></div>
+    <input id="lq" type="search" placeholder="搜尋型號、品名、序號、單號" style="margin-bottom:12px">
     <div class="card" id="lList"></div>
   </section>
 </main>
 
 <nav id="nav">
   <button data-t="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8l9-5 9 5v10l-9 5-9-5zM3 8l9 5 9-5M12 13v10"/></svg>庫存</button>
-  <button data-t="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 9v6M10 9v6M13 9v6M16.5 9v6"/></svg>掃碼</button>
+  <button data-t="in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v11M7 10l5 5 5-5M4 20h16"/></svg>進貨點收</button>
+  <button data-t="out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V4M7 8l5-5 5 5M4 20h16"/></svg>出貨</button>
   <button data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>紀錄</button>
-  <span class="navh">之後討論</span>
-  <button class="later" data-t="ocr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>截圖</button>
-  <button class="later rv" data-t="resv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>預訂</button>
 </nav>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="dlg"><div class="db" id="db"></div></dialog>
 
-<script src="api.js?v=2"></script>
-<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="api.js?v=4"></script>
+<script src="vendor/zxing-reader.js"></script>
+<script src="scan.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), E = inv.esc;
-let S = { stock: [], resvs: [], log: [], today: {} };
+let S = { stock: [], resvs: [], log: [], today: {} }, loaded = false, busy = false;
+const MORE = !document.body.classList.contains('basic');   /* 進階功能（退貨、核對進貨單、盤點、預訂、截圖）先收起；網址加 ?more=1 才顯示 */
+const sub = p => (p.name.toUpperCase().indexOf(p.model) === 0 ? '' : p.model + '・') + (p.cat || ''), TY = t => t === '銷貨' ? '出貨' : t === '盤點調整' ? '盤點' : t;
+const P = m => S.stock.find(x => x.model === m) || { model: m, name: m, on: 0, av: 0, rs: 0, serials: [], codes: [] };
 
 /* 分頁 */
-const TABS = ['scan','ocr','resv','stock','log'];
-function show(t){ if(TABS.indexOf(t)<0 || (t==='resv' && document.body.classList.contains('no-resv'))) t='stock'; document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id==='t-'+t)); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); if(t!=='scan') camStop(); }
+const TABS = ['stock','in','out','log','ocr','resv'];
+function show(t){ if(t==='scan') t='in'; if(TABS.indexOf(t)<0 || (t==='resv' && document.body.classList.contains('no-resv'))) t='stock'; document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id==='t-'+t)); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); camOff(); document.querySelector('main').scrollTop=0; }
 $('nav').addEventListener('click', e=>{ const b=e.target.closest('button'); if(b) location.hash=b.dataset.t; });
 addEventListener('hashchange', ()=>show(location.hash.slice(1)));
 
-function toast(t, good){ const x=$('toast'); x.textContent=t; x.style.color=good?'var(--ok)':'var(--bad)'; x.style.display='block'; clearTimeout(x._t); x._t=setTimeout(()=>x.style.display='none', 2600); }
+function toast(t, good){ const x=$('toast'); ($('dlg').open?$('dlg'):document.body).append(x); x.textContent=t; x.style.color=good?'#BFE3C8':'#FFC9C2'; x.style.display='block'; clearTimeout(x._t); x._t=setTimeout(()=>x.style.display='none', 3200); }
+$('dlg').addEventListener('close', ()=>document.body.append($('toast')));
 function say(id, t, good){ $(id).innerHTML = t ? '<span class="'+(good?'ok':'bad')+'">'+E(t)+'</span>' : ''; }
 
-/* 操作人 */
-$('who').value = inv.who();
-$('who').addEventListener('change', ()=>inv.setWho($('who').value.trim()));
-const who = () => $('who').value.trim() || '未填名字';
+const who = () => inv.who() || '未填名字';
 
 /* 讀資料 */
 function load(){
-  return inv.get({a:'state'}).then(d=>{ if(!d.ok) throw new Error(d.msg); S=d; renderAll(); const _d=new Date(); $('sUpd').textContent='更新於 '+('0'+_d.getHours()).slice(-2)+':'+('0'+_d.getMinutes()).slice(-2); }).catch(err=>{ toast('讀不到資料：'+err.message); });
+  return inv.get({a:'state'}).then(d=>{ if(d.need==='code'){ askCode(); throw new Error(d.msg); } if(!d.ok) throw new Error(d.msg); S=d; loaded=true; renderAll(); const _d=new Date(); $('sUpd').textContent='更新於 '+('0'+_d.getHours()).slice(-2)+':'+('0'+_d.getMinutes()).slice(-2); }).catch(()=>{ $('sUpd').textContent='更新失敗'; if(!loaded) $('sList').innerHTML='<div class="grp"><p class="emp">讀不到庫存，請確認網路後按「重新整理」</p></div>'; else toast('更新失敗，畫面是上次的資料'); });
 }
 function opts(sel, keep){ const v=$(sel).value; $(sel).innerHTML=S.stock.map(s=>'<option value="'+E(s.model)+'">'+E(s.name)+'｜可賣 '+s.av+'</option>').join(''); if(keep&&v) $(sel).value=v; }
-function resvOpts(){ const m=$('mModel').value, v=$('mResv').value; $('mResv').innerHTML='<option value="">（不對應預訂單）</option>'+S.resvs.filter(r=>r.model===m).map(r=>'<option value="'+E(r.id)+'">'+E(r.id)+'・'+E(r.cust)+'・'+r.qty+' 台</option>').join(''); $('mResv').value=v; }
 function renderAll(){
-  opts('mModel',1); opts('rModel',1); resvOpts();
+  opts('rModel',1); ['in','out'].forEach(m=>{ if(!$(m+'-list').contains(document.activeElement)) renderList(m); });
   /* 預訂單列表 */
   $('rList').innerHTML = S.resvs.length ? S.resvs.map(r=>{ const s=S.stock.find(x=>x.model===r.model)||{}; return '<div class="li"><div style="flex:1"><b>'+E(r.id)+'</b>・'+E(r.cust)+'<br><small class="dim">'+E(s.name||r.model)+'・'+r.qty+' 台'+(r.order?'・'+E(r.order):'')+'・'+E(r.t)+'</small></div><button class="btn in" style="min-height:42px;flex:0 0 auto" data-ship="'+E(r.id)+'">出貨</button><button class="btn" style="min-height:42px;flex:0 0 auto" data-cancel="'+E(r.id)+'">取消</button></div>'; }).join('') : '<p class="dim" style="margin:0">目前沒有保留中的預訂單</p>';
   renderStock();
   /* 紀錄 */
   const t=S.today||{};
-  $('kp').innerHTML=[['進貨','var(--ok)'],['銷貨','var(--bad)'],['預訂','var(--warn)'],['退貨','var(--ok)']].map(k=>'<div'+(k[0]==='預訂'?' class="rv"':'')+'><b class="n" style="color:'+k[1]+'">'+(t[k[0]]||0)+'</b><small>今天'+k[0]+'</small></div>').join('');
-  $('lList').innerHTML = S.log.length ? S.log.map(l=>{ const s=S.stock.find(x=>x.model===l.model)||{}; return '<div class="li"><span class="ty '+E(l.type)+'">'+E(l.type)+'</span><div style="flex:1">'+E(s.name||l.model)+' <b class="n">'+l.qty+'</b> 台'+(l.serial?'<br><small class="dim n">序號 '+E(l.serial)+'</small>':'')+(l.resv?'<br><small class="dim">預訂單 '+E(l.resv)+'</small>':'')+'</div><small class="dim" style="text-align:right">'+E(l.t)+'<br>'+E(l.who)+'</small></div>'; }).join('') : '<p class="dim" style="margin:0">還沒有紀錄</p>';
+  $('kp').innerHTML=[['進貨','var(--ok)'],['銷貨','var(--bad)'],['預訂','var(--warn)'],['退貨','var(--ok)']].map((k,i)=>'<div'+(i>1?' class="adv"':'')+'><b class="n" style="color:'+k[1]+'">'+(t[k[0]]||0)+'</b><small>今天'+TY(k[0])+'（台）</small></div>').join('');
+  renderLog();
 }
 $('sq').addEventListener('input', renderStock);
 /* 庫存狀況 */
-let sF='all', sOpen='';
-function stockOf(f,q){ return S.stock.filter(x=>(f==='all'||(f==='low'?x.low:(x.cat||'未分類')===f)) && (!q||(x.model+x.name).toUpperCase().indexOf(q)>-1)); }
+let sF='has', sOpen='';
+const catOf=x=>x.cat||'未分類';
 function renderStock(){
-  const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock;
-  const sum=(a,k)=>a.reduce((n,x)=>n+(Number(x[k])||0),0), lowN=all.filter(x=>x.low).length;
-  $('sSum').innerHTML='<button data-f="all" class="'+(sF==='all'?'on':'')+'"><b>'+all.length+'</b><small>品項</small></button><button data-f="all"><b>'+sum(all,'on')+'</b><small>現有（台）</small></button><button data-f="all"><b>'+sum(all,'av')+'</b><small>可賣（台）</small></button><button data-f="low" class="'+(lowN?'bad ':'')+(sF==='low'?'on':'')+'"><b>'+lowN+'</b><small>偏低品項</small></button>';
-  const cats=[]; all.forEach(x=>{ const c=x.cat||'未分類'; if(cats.indexOf(c)<0) cats.push(c); });
-  $('sChips').innerHTML=[['all','全部',all.length],['low','偏低',lowN]].concat(cats.map(c=>[c,c,all.filter(x=>(x.cat||'未分類')===c).length])).map(c=>'<button data-f="'+E(c[0])+'" class="'+(sF===c[0]?'on':'')+'">'+E(c[1])+'<i>'+c[2]+'</i></button>').join('');
-  const list=stockOf(sF,q);
-  if(!list.length){ $('sList').innerHTML='<div class="grp"><p class="dim" style="padding:24px;text-align:center;margin:0">'+(all.length?'找不到符合的商品':'還沒有商品資料')+'</p></div>'; return; }
-  const th='<div class="th"><span>品名／型號</span><span>現有</span>'+(rv?'<span>已預訂</span>':'')+'<span>安全庫存</span><span>可賣</span></div>';
+  const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock, sum=(a,k)=>a.reduce((n,x)=>n+(Number(x[k])||0),0), t=S.today||{};
+  const has=all.filter(x=>x.on>0), low=all.filter(x=>x.low);
+  $('sSum').innerHTML='<button data-f="has"><b>'+sum(all,'on')+'</b><small>現有（台）</small></button><button data-f="has"><b>'+has.length+'</b><small>有庫存的品項</small></button>'+(MORE?'<button data-f="has"><b>'+sum(all,'av')+'</b><small>可賣（台）</small></button><button data-f="low"><b>'+low.length+'</b><small>偏低品項</small></button>':'');
+  /* 分類選單：品牌分組，照庫存表的順序 */
+  const br={}; all.forEach(x=>{ const c=catOf(x), b=c.split(' ')[0]; (br[b]=br[b]||{})[c]=(br[b][c]||0)+(x.on>0?1:0); });
+  const op=(v,n)=>'<option value="'+E(v)+'"'+(sF===v?' selected':'')+'>'+E(n)+'</option>', html=op('has','有庫存（'+has.length+'）')+op('all','全部品項（'+all.length+'）')+(low.length?op('low','偏低（'+low.length+'）'):'')+Object.keys(br).map(b=>'<optgroup label="'+E(b)+'">'+Object.keys(br[b]).map(c=>op('c:'+c,c)).join('')+'</optgroup>').join('');
+  if(document.activeElement!==$('sCat')&&$('sCat')._h!==html){ $('sCat').innerHTML=html; $('sCat')._h=html; }
+  /* 有打字就搜全部品項，避免以為沒有這個商品 */
+  const f=q&&sF==='has'?'all':sF, list=all.filter(x=>(f==='all'||(f==='has'?x.on>0:f==='low'?x.low:'c:'+catOf(x)===f))&&(!q||(x.model+x.name+(x.codes||[]).join(' ')+x.serials.join(' ')).toUpperCase().indexOf(q)>-1));
+  if(!list.length){ $('sList').innerHTML='<div class="grp"><p class="emp">'+(all.length?'找不到符合的商品':loaded?'還沒有商品資料':'讀取中…')+'</p></div>'; return; }
+  const th='<div class="th"><span>型號</span><span class="c2">現有</span>'+(rv?'<span class="c2">已預訂</span>':'')+'<span class="c2">安全庫存</span><span>'+(MORE?'可賣':'現有')+'</span></div>';
   const row=x=>{ const open=sOpen===x.model;
-    return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+'<small class="n">'+E(x.model)+'</small></span>'
+    return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+(x.name.toUpperCase().indexOf(x.model)===0?'':'<small class="n">'+E(x.model)+'</small>')+'</span>'
      +'<span class="ln">現有 '+x.on+(rv?'・已預訂 '+x.rs:'')+'・安全 '+x.safe+'</span>'
      +'<span class="c">'+x.on+'</span>'+(rv?'<span class="c">'+x.rs+'</span>':'')+'<span class="c">'+x.safe+'</span>'
-     +'<span class="av"><b>'+x.av+'</b><small>可賣</small></span></button>'
-     +(open?'<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' 筆：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join(''):'這個型號沒有記序號，只記數量。')+'</div>':''); };
+     +'<span class="av"><b>'+x.av+'</b><small>'+(MORE?'可賣':'台')+'</small></span></button>'
+     +(open?detail(x):''); };
   const groups={}; list.forEach(x=>{ const c=x.cat||'未分類'; (groups[c]=groups[c]||[]).push(x); });
-  $('sList').innerHTML=Object.keys(groups).map(c=>{ const g=groups[c].sort((a,b)=>(b.low-a.low)||String(a.name).localeCompare(String(b.name),'zh-Hant'));
-    return '<div class="grp"><div class="gh">'+E(c)+'<span>'+g.length+' 項・可賣 '+sum(g,'av')+' 台</span></div>'+th+g.map(row).join('')+'</div>'; }).join('');
+  $('sList').innerHTML=Object.keys(groups).map(c=>{ const g=groups[c];
+    return '<div class="grp"><div class="gh">'+E(c)+'<span>'+g.length+' 項・現有 '+sum(g,'on')+' 台</span></div>'+th+g.map(row).join('')+'</div>'; }).join('');
 }
 $('sSum').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(b){ sF=b.dataset.f; renderStock(); } });
-$('sChips').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(b){ sF=b.dataset.f; renderStock(); } });
+$('sCat').addEventListener('change',()=>{ sF=$('sCat').value; $('sCat').blur(); renderStock(); });
 $('sList').addEventListener('click',e=>{ const b=e.target.closest('.sr'); if(b){ sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); } });
 $('sRe').onclick=()=>{ $('sUpd').textContent='更新中…'; load(); };
 
-$('mModel').addEventListener('change', resvOpts);
+/* 測試密碼 */
+function askCode(){ if($('dlg').open) return; dlg('<h3>請輸入測試密碼</h3><p class="dim" style="font-size:13px">只要輸入一次，這台裝置會記住。</p><input id="kc" autocomplete="off" autocapitalize="none"><div class="msg" id="kcM"></div>'+btns(['ok','進入','p']), (a,b)=>{ const v=$('kc').value.trim(); if(!v) return; inv.setKey(v); b.disabled=true; inv.get({a:'state'}).then(d=>{ b.disabled=false; if(d.need) return say('kcM','密碼不對，請再確認',0); shut(); load(); }).catch(()=>{ b.disabled=false; say('kcM','連線失敗，請再按一次',0); }); }); }
 
-/* 掃碼 */
-let cam = null;
-function camStop(){ if(cam){ cam.stop().catch(()=>{}).then(()=>{ try{cam.clear();}catch(e){} cam=null; }); } $('camOn').style.display=''; $('camOff').style.display='none'; }
-$('camOn').onclick = () => {
-  if(!window.Html5Qrcode){ say('scanMsg','相機元件載入失敗，請用手打或掃描槍',0); return; }
-  cam = new Html5Qrcode('reader');
-  cam.start({ facingMode:'environment' }, { fps:10, qrbox:(w,h)=>({width:Math.min(w*0.9,340),height:Math.min(h*0.45,160)}) },
-    txt => { $('code').value=txt.trim(); camStop(); lookup(); if(navigator.vibrate) navigator.vibrate(80); }, ()=>{})
-  .then(()=>{ $('camOn').style.display='none'; $('camOff').style.display=''; })
-  .catch(err=>{ cam=null; say('scanMsg','開不了相機：'+(err&&err.message||err)+'。請允許相機權限，或用手打。',0); });
-};
-$('camOff').onclick = camStop;
-function lookup(){
-  const c=$('code').value.trim(); if(!c) return;
-  say('scanMsg','查詢中…',1);
-  inv.get({a:'lookup',code:c}).then(d=>{
-    const h=d.hit;
-    if(!h){ say('scanMsg','查不到「'+c+'」，請手動選型號',0); return; }
-    if(h.kind==='serial'){ $('mModel').value=h.model; $('mSerial').value=h.serial; $('mQty').value=1; say('scanMsg','在庫序號 ✔ '+h.name+'（可以按銷貨）',1); }
-    else if(h.kind==='model'){ $('mModel').value=h.model; $('mSerial').value=''; say('scanMsg','型號 ✔ '+h.name,1); }
-    else { $('mSerial').value=h.serial; $('mQty').value=1; say('scanMsg','新序號 '+h.serial+'：請選型號後按進貨',1); }
-    resvOpts();
-  }).catch(err=>say('scanMsg',err.message,0));
+/* ---------- 對話框 ---------- */
+let onAct=null;
+function dlg(html, act){ $('db').innerHTML=html; onAct=act||null; if(!$('dlg').open) $('dlg').showModal(); $('db').scrollTop=0; }
+function shut(){ if($('dlg').open) $('dlg').close(); }
+$('dlg').addEventListener('click', e=>{ if(e.target===$('dlg')) return shut(); const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; if(b.dataset.a==='x') return shut(); if(onAct) onAct(b.dataset.a,b); });
+const btns=(...a)=>'<div class="row" style="margin-top:14px">'+a.map(b=>'<button class="btn '+(b[2]||'')+'" data-a="'+E(b[0])+'">'+E(b[1])+'</button>').join('')+'</div>';
+/* 送出一個動作；期間按鈕鎖住，避免連點 */
+function send(obj, btn){
+  if(busy) return Promise.reject(new Error('上一個動作還在送出')); busy=true; const t=btn&&btn.textContent; if(btn){ btn.disabled=true; btn.textContent='送出中…'; }
+  return inv.post(Object.assign({who:who()},obj)).finally(()=>{ busy=false; if(btn){ btn.disabled=false; btn.textContent=t; } });
 }
-$('codeGo').onclick=lookup;
-$('code').addEventListener('keydown', e=>{ if(e.key==='Enter') lookup(); });
 
-/* 進出庫 */
-let busy=false;
-document.getElementById('moveCard').addEventListener('click', e=>{
-  const b=e.target.closest('[data-mv]'); if(!b||busy) return;
-  const p={a:'move',type:b.dataset.mv,model:$('mModel').value,qty:Number($('mQty').value),serial:$('mSerial').value.trim(),order:$('mOrder').value.trim(),resv:b.dataset.mv==='銷貨'?$('mResv').value:'',who:who()};
-  busy=true; say('mvMsg','送出中…',1);
-  inv.post(p).then(d=>{ say('mvMsg',d.msg,d.ok); if(d.ok){ toast('✔ '+d.msg,1); $('mSerial').value=''; $('code').value=''; $('mOrder').value=''; $('mQty').value=1; return load(); } })
-  .catch(err=>say('mvMsg',err.message,0)).finally(()=>busy=false);
+/* ---------- 說明 ---------- */
+const OPEN='app-v2.html?openExternalBrowser=1';
+const HELP={
+ start:'<h3>怎麼試用</h3><p>這裡是測試環境，商品和數量照 12/15 的庫存表放進來，跟你們原本的試算表不相連，可以放心按，按錯可以作廢。</p><ol><li><b>進貨</b>：按「進貨點收」→「開相機掃碼」，對著箱子上的貼紙。型號和序號都讀到就自動加入一台，接著掃下一台，最後按「確認入庫」。</li><li><b>看庫存</b>：回到「庫存」，數字會跟著增加；點商品可以看到剛才的序號。</li><li><b>出貨</b>：按「出貨」，掃同一個序號，按「確認出貨」。</li><li><b>查紀錄</b>：「紀錄」裡看得到誰、什麼時候、哪幾台；按錯就在這裡作廢，庫存會還原。</li></ol><p class="dim" style="font-size:13px">手邊沒有商品時，可以掃<a href="test-barcodes.html" target="_blank" rel="noopener">測試用條碼</a>，或直接用打字、選商品的方式試。</p>',
+ in:'<h3>進貨點收</h3><ol><li>鏡頭對著貼紙，讓「商品條碼」和「製造號碼（S/N）」兩個條碼一起入鏡，距離約 15 到 25 公分。</li><li>兩個都讀到會嗶一聲並自動加入；只讀到一個時，畫面會告訴你還缺什麼。</li><li>同一台重複掃不會多算。</li><li>按「確認入庫」之前，庫存都不會變。</li></ol><p class="dim" style="font-size:13px">沒看過的商品條碼，第一次要選是哪個商品，之後就會記住。沒掃完離開也沒關係，清單會留在這支手機上。</p>',
+ out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有台數時會擋下來。</li></ol><p class="dim" style="font-size:13px">按「確認出貨」之前，庫存都不會變。</p>'
+};
+document.addEventListener('click', e=>{ const b=e.target.closest('[data-help]'); if(b) dlg((/ Line\//i.test(navigator.userAgent)?'<p class="later-note">你正在 LINE 裡開網頁，相機可能打不開。<a href="'+OPEN+'">改用手機瀏覽器開啟</a></p>':'')+HELP[b.dataset.help]+btns(['x','知道了','p'])); });
+
+/* ---------- 進貨／出貨清單（存在這台裝置，確認後才送出） ---------- */
+const L={}, W={in:null,out:null}, last={in:null,out:null}, NAME={in:'入庫',out:'出貨'};
+const blank=m=>({rid:'',kind:m==='in'?'進貨':'銷貨',order:'',note:'',resv:'',cmp:false,exp:{},items:[],stuck:false,errs:[]});
+['in','out'].forEach(m=>{ try{ L[m]=Object.assign(blank(m),JSON.parse(localStorage.getItem('inv-list-'+m)||'{}')); }catch(e){ L[m]=blank(m); } });
+function keep(m){ try{ localStorage.setItem('inv-list-'+m,JSON.stringify(L[m])); }catch(e){} }
+function newRid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6); }
+const total=m=>L[m].items.reduce((n,x)=>n+x.qty,0);
+const countOf=(m,md)=>L[m].items.reduce((n,x)=>n+(x.model===md?x.qty:0),0);
+/* 上次送出沒收到回應時，清單先鎖住，避免改了內容又跟已記錄的對不上 */
+function locked(m){ if(L[m].stuck){ toast('上一次送出還沒確認，請先按「再送一次」'); return true; } return false; }
+
+function add(m, model, serial, qty){
+  const l=L[m], p=P(model); serial=serial||'';
+  if(serial){
+    if(l.items.some(x=>x.model===model&&x.serial&&scanKit.sameSerial(x.serial,serial))) return '這台已經在清單裡';
+    if(m==='in'&&p.serials.some(x=>scanKit.sameSerial(x,serial))) return '這台已經在庫，不能重複入庫';
+    if(m==='out'){ const h=p.serials.find(x=>scanKit.sameSerial(x,serial)); if(h) serial=h; }
+    l.items.push({model,serial,qty:1});
+  } else { const x=l.items.find(x=>x.model===model&&!x.serial); if(x) x.qty=Math.min(999,x.qty+(qty||1)); else l.items.push({model,serial:'',qty:qty||1}); }
+  l.errs=[]; keep(m); return '';
+}
+let flT;
+function flash(m, t, k){ const f=$(m+'-fl'); f.textContent=t; f.className='fl '+(k||''); clearTimeout(flT); if(t) flT=setTimeout(()=>f.textContent='',3500); say(m+'-msg',t,k!=='b'); }
+
+/* 條碼進來：湊齊型號＋序號就自動加入一台 */
+let mute={t:0,k:''};
+function feed(m, raws, src){
+  if(locked(m)) return;
+  if(!loaded){ say(m+'-msg','庫存資料還沒讀完，請稍等一下再掃',0); return; }
+  const u=scanKit.merge(raws,S.stock), now=Date.now(), id=x=>x.model||x.ean||x.newModel||'';
+  if(!id(u)&&!u.serial){ if(src!=='cam') flash(m, src==='photo'?'照片裡沒有讀到可用的條碼，請靠近一點、不要反光再拍':'看不懂這個內容，請確認有沒有打錯','b'); return; }
+  if(u.serial&&L[m].items.some(x=>x.serial&&(!u.model||x.model===u.model)&&scanKit.sameSerial(x.serial,u.serial))){
+    if(src!=='cam'||now-mute.t>3000||mute.k!==u.serial) flash(m,'這台已經在清單裡：'+u.serial, src==='cam'?'':'b'); mute={t:now,k:u.serial}; if(last[m]) last[m].t=now; W[m]=null; renderWork(m); return; }
+  let w=W[m];
+  /* 剛加入的那台，商品條碼還在畫面上：不當成下一台 */
+  if(src==='cam'&&!u.serial&&!(w&&w.serial)&&last[m]&&last[m].model===u.model&&now-last[m].t<4000){ last[m].t=now; return; }
+  if(w){
+    const clash=(id(u)&&id(w)&&id(u)!==id(w))||(u.serial&&w.serial&&!scanKit.sameSerial(u.serial,w.serial));
+    const late=src==='cam'&&now-w.t>4000&&!(id(u)===id(w)&&(u.serial||'')===(w.serial||''));
+    if(src==='man'&&!u.serial&&w.model&&!w.serial&&u.model){ add(m,w.model,''); w=null; }
+    else if(clash||(late&&!(id(u)&&u.serial))) w=null;
+  }
+  const n=Object.assign({},w||{},u,{t:now}); if(u.model){ delete n.ean; delete n.newModel; } if(w&&w.serial&&u.serial&&w.serial.indexOf('*')<0) n.serial=w.serial;
+  const same=w&&id(w)===id(n)&&w.serial===n.serial; W[m]=n;
+  if(n.model&&n.serial) commit(m); else { if(!same){ if(src==='cam') scanKit.beep(true); flash(m, n.serial?'讀到序號 '+n.serial+'，還缺商品條碼':'讀到商品，還缺序號（S/N）',''); renderWork(m); renderList(m); } }
+}
+function commit(m, noSerial){
+  const w=W[m]; if(!w||!w.model) return; const er=add(m,w.model,noSerial?'':w.serial);
+  W[m]=null; last[m]={model:w.model,t:Date.now()}; scanKit.beep(!er);
+  flash(m, er?er+'：'+(w.serial||''):'✔ 已加入第 '+total(m)+' 台　'+P(w.model).name, er?'b':'g'); renderWork(m); renderList(m);
+}
+function renderWork(m){
+  const w=W[m], el=$(m+'-wk'); if(!w){ el.innerHTML=''; return; }
+  const B=(a,t,c)=>'<button class="btn '+(c||'')+'" data-w="'+a+'">'+E(t)+'</button>', lastM=L[m].items.length?L[m].items[L[m].items.length-1].model:'';
+  let h;
+  if(w.model) h='<b>'+E(P(w.model).name)+'</b><small>還沒讀到序號（S/N）。可以繼續掃，或不記序號。</small><div class="row">'+B('nosn','不記序號，加入 1 台','p')+B('no','取消');
+  else if(w.ean||w.newModel) h='<b class="n">'+E(w.ean||w.newModel)+'</b><small>第一次看到這個'+(w.ean?'條碼':'型號')+'，請選是哪個商品，之後會記住。'+(w.serial?'（序號 '+E(w.serial)+'）':'')+'</small><div class="row">'+B('bind','選現有商品','p')+B('newp','新增商品')+B('no','取消');
+  else h='<b class="n">'+E(w.serial)+'</b><small>還不知道是哪個型號。請再掃商品條碼，或直接選。</small><div class="row">'+(lastM?B('same','同上一台 '+lastM.split('.')[0]):'')+B('pick','選型號','p')+B('no','取消');
+  el.innerHTML='<div class="wk">'+h+'</div></div>';
+}
+['in','out'].forEach(m=>{
+  $(m+'-wk').addEventListener('click', e=>{ const b=e.target.closest('[data-w]'), w=W[m]; if(!b||!w) return; const a=b.dataset.w;
+    if(a==='no'){ W[m]=null; renderWork(m); say(m+'-msg',''); }
+    if(a==='nosn') commit(m,true);
+    if(a==='same'){ w.model=L[m].items[L[m].items.length-1].model; commit(m); }
+    if(a==='pick') pick('這台是哪個商品？', md=>{ shut(); W[m]=Object.assign({},w,{model:md}); commit(m); });
+    if(a==='bind') pick('這個條碼是哪個商品？', (md,btn)=>send({a:'bind',model:md,code:w.ean||w.newModel},btn).then(d=>{ if(!d.ok) return toast(d.msg); toast('✔ '+d.msg,1); shut(); return load().then(()=>known(m,w,md)); }).catch(err=>toast(neterr(err))));
+    if(a==='newp') prodForm({model:w.newModel||'',code:w.ean||''}, md=>known(m,w,md));
+  });
+  $(m+'-code').addEventListener('keydown', e=>{ if(e.key==='Enter'&&!e.isComposing){ e.preventDefault(); typed(m); } });
+  $(m+'-list').addEventListener('click', e=>listClick(m,e));
+  $(m+'-list').addEventListener('change', e=>{ const t=e.target; if(t.dataset.exp!=null){ if(locked(m)) return renderList(m); const v=Math.floor(Number(t.value)); if(t.value===''||!(v>=0)) delete L[m].exp[t.dataset.exp]; else L[m].exp[t.dataset.exp]=Math.min(999,v); keep(m); setTimeout(()=>renderList(m),0); } });
 });
+function known(m,w,md){ W[m]=w.serial?{model:md,serial:w.serial,t:Date.now()}:{model:md,t:Date.now()}; if(w.serial) commit(m); else { renderWork(m); say(m+'-msg','已記住這個商品，請接著掃序號',1); } }
+function neterr(err){ return /fetch|network|load failed|JSON|Unexpected/i.test(err.message)?'連線失敗，請確認網路後再按一次':err.message; }
+function typed(m){ const i=$(m+'-code'), v=i.value.trim(); i.value=''; i.focus({preventScroll:true}); if(!v){ if(W[m]&&W[m].model) commit(m,true); return; } feed(m,[v],'man'); }
+document.addEventListener('click', e=>{ const c=e.target.closest('[data-code]'), o=e.target.closest('[data-cam]'), f=e.target.closest('[data-camoff]'); if(c) typed(c.dataset.code); if(o) camOn(o.dataset.cam); if(f) camOff(); });
+document.querySelectorAll('[data-photo]').forEach(i=>i.addEventListener('change', ()=>{ const m=i.dataset.photo, f=i.files[0]; i.value=''; if(!f||locked(m)) return; flash(m,'讀取照片中，最多約 10 秒…','');
+  scanKit.readPhoto(f, got=>{ const u=scanKit.merge(got,S.stock); return !!((u.model||u.ean||u.newModel)&&u.serial&&(u.serial.indexOf('*')<0||got.length>2)); }).then(r=>feed(m,r,'photo')).catch(err=>flash(m,err.message,'b')); }));
+
+/* 相機 */
+function camOff(){ scanKit.stop(); ['in','out'].forEach(m=>{ $(m+'-vw').classList.remove('on'); $(m+'-cb').style.display=''; $(m+'-v').srcObject=null; $(m+'-fl').textContent=''; }); }
+function camOn(m){
+  if(locked(m)) return; say(m+'-msg',''); $(m+'-vw').classList.add('on'); $(m+'-cb').style.display='none'; $(m+'-fl').textContent='相機開啟中…';
+  scanKit.start($(m+'-v'), r=>feed(m,r,'cam')).then(c=>{ $(m+'-fl').textContent='讓商品條碼和序號（S/N）一起入鏡'; const t=$(m+'-tor'); let on=false; t.hidden=!c.torch; t.onclick=()=>{ on=!on; c.torch(on).catch(()=>{}); }; })
+  .catch(err=>{ camOff(); const no=/NotAllowed|Permission/i.test(err.name+err.message); say(m+'-msg',(no?'相機權限沒有開。請在瀏覽器設定允許相機，':'這裡開不了相機。')+(/ Line\//i.test(navigator.userAgent)?'請改用手機瀏覽器開啟，':'')+'或改用「用照片讀」、手打。',0); });
+}
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden) camOff(); });
+
+/* 清單畫面 */
+function problems(m, md){
+  const p=P(md), n=countOf(m,md), l=L[m]; if(m==='in'){ const d=l.items.find(x=>x.model===md&&x.serial&&p.serials.some(s=>scanKit.sameSerial(s,x.serial))); return d?'序號 '+d.serial+' 已經在庫':''; }
+  const rv=l.resv&&(S.resvs.find(r=>r.id===l.resv&&r.model===md)||{}).qty||0, av=p.av+rv, loose=l.items.filter(x=>x.model===md&&!(x.serial&&p.serials.some(s=>scanKit.sameSerial(s,x.serial)))).reduce((a,x)=>a+x.qty,0), free=Math.max(0,p.on-p.serials.length);
+  if(n>p.on) return '現有只有 '+p.on+' 台'; if(n>av) return '可賣只有 '+av+' 台，另外 '+(p.on-av)+' 台已被預訂';
+  if(loose>free) return free?'沒登記序號的只有 '+free+' 台，其他請選序號':'在庫的都有登記序號，請選序號'; return '';
+}
+function diffTag(m, md){ const e=L[m].exp[md]; if(e==null) return ''; const d=countOf(m,md)-e; return d===0?'<span class="tg g">數量相符</span>':d<0?'<span class="tg b">少 '+(-d)+' 台</span>':'<span class="tg w">多 '+d+' 台</span>'; }
+function renderList(m){
+  const l=L[m], el=$(m+'-list'), n=total(m), mods=[]; l.items.forEach(x=>{ if(mods.indexOf(x.model)<0) mods.push(x.model); }); if(l.cmp) Object.keys(l.exp).forEach(x=>{ if(mods.indexOf(x)<0) mods.push(x); });
+  if(m==='in') document.querySelectorAll('#inKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===l.kind));
+  let h='<div class="lh"><b>這次清單　'+n+' 台</b>'+(m==='in'&&l.kind==='進貨'?'<button class="btn t adv" data-l="cmp">'+(l.cmp?'不核對':'核對進貨單')+'</button>':'')+(n||mods.length?'<button class="btn t" data-l="clr">清空</button>':'')+'</div>';
+  if(l.resv) h+='<p class="later-note">對應預訂單 '+E(l.resv)+'</p>';
+  if(!mods.length) h+='<p class="emp">'+(m==='in'?(l.cmp?'先選進貨單上的商品、填應到數量，再開始掃':'還沒有商品。開相機掃，或按下面選商品'):'還沒有商品。掃要出貨的序號，或按下面選商品')+'</p>';
+  mods.forEach(md=>{ const p=P(md), it=l.items.filter(x=>x.model===md), sn=it.filter(x=>x.serial), lo=it.find(x=>!x.serial), er=(loaded&&problems(m,md))||(l.errs.find(x=>x.model===md)||{}).msg;
+    h+='<div class="it"><div class="a"><div><b>'+E(p.name)+'</b><small>'+E(sub(p))+'</small></div><span class="q">'+countOf(m,md)+' 台</span></div>';
+    if(l.cmp) h+='<div class="x">應到 <input class="ex" type="number" inputmode="numeric" min="0" max="999" data-exp="'+E(md)+'" aria-label="應到數量" value="'+(l.exp[md]==null?'':l.exp[md])+'"> '+diffTag(m,md)+'</div>';
+    if(sn.length) h+='<div class="x">'+sn.map(x=>'<span class="sn2">'+E(x.serial)+'<button data-l="del" data-m="'+E(md)+'" data-s="'+E(x.serial)+'" aria-label="移除 '+E(x.serial)+'">×</button></span>').join('')+'</div>';
+    if(lo) h+='<div class="x">不記序號 <span class="st"><button data-l="dec" data-m="'+E(md)+'" aria-label="減一">−</button><span>'+lo.qty+'</span><button data-l="inc" data-m="'+E(md)+'" aria-label="加一">＋</button></span></div>';
+    h+=(er?'<div class="er">'+E(er)+'</div>':'')+'</div>'; });
+  const ge=l.errs.find(x=>!x.model); if(ge) h+='<div class="er">'+E(ge.msg)+'</div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' 台')+'</button>':'')+'</div>';
+  if(l.stuck) h+='<p class="er">剛才沒有收到回應，不確定有沒有記到。按「再送一次」就好，不會重複計算。</p>';
+  el.innerHTML=h;
+}
+$('inKind').addEventListener('click', e=>{ const b=e.target.closest('[data-k]'); if(!b||locked('in')) return; L.in.kind=b.dataset.k; if(b.dataset.k==='退貨') L.in.cmp=false; keep('in'); renderList('in'); });
+function listClick(m,e){
+  const b=e.target.closest('[data-l]'); if(!b) return; const a=b.dataset.l, l=L[m], md=b.dataset.m;
+  if(a==='go') return review(m);
+  if(locked(m)) return;
+  if(a==='cmp'){ l.cmp=!l.cmp; }
+  else if(a==='del') l.items=l.items.filter(x=>!(x.model===md&&x.serial===b.dataset.s));
+  else if(a==='inc'||a==='dec'){ const x=l.items.find(x=>x.model===md&&!x.serial); if(x){ x.qty=Math.min(999,x.qty+(a==='inc'?1:-1)); if(x.qty<1) l.items=l.items.filter(y=>y!==x); } }
+  else if(a==='pick') return pick(l.cmp&&m==='in'?'進貨單上的商品':'選商品', md=>addManual(m,md), m);
+  else if(a==='clr') return dlg('<h3>清空這次清單？</h3><p>清單上的 '+total(m)+' 台會拿掉，庫存不會變。</p>'+btns(['x','先不要'],['ok','清空','out']), ()=>{ L[m]=Object.assign(blank(m),{kind:l.kind}); W[m]=null; last[m]=null; keep(m); renderWork(m); renderList(m); say(m+'-msg',''); shut(); });
+  l.errs=[]; keep(m); renderList(m);
+}
+
+/* 選商品 */
+function pick(title, cb, m){
+  const row=q=>{ const a=S.stock.filter(p=>!q&&m==='out'?p.on>0:!q||(p.model+p.name+p.cat).toUpperCase().indexOf(q)>-1); return a.length?a.map(p=>'<button data-a="'+E(p.model)+'">'+E(p.name)+'<small>'+E(sub(p))+'・現有 '+p.on+' 台</small></button>').join(''):'<p class="emp">找不到符合的商品</p>'; };
+  dlg('<h3>'+E(title)+'</h3><input id="pkq" type="search" placeholder="搜尋品名或型號"><div class="pk" id="pk">'+row('')+'</div>'+btns(['x','取消'],['+new','＋ 新增商品']), (a,b)=>a==='+new'?prodForm({},md=>cb(md,b)):cb(a,b));
+  $('pkq').addEventListener('input', ()=>{ $('pk').innerHTML=row($('pkq').value.trim().toUpperCase()); });
+}
+/* 手動加入：填數量或序號 */
+function addManual(m, md){
+  const p=P(md), l=L[m]; if(locked(m)) return shut();
+  if(m==='in'){
+    dlg('<h3>'+E(p.name)+'</h3>'+(l.cmp?'<label for="aE">進貨單應到幾台</label><input id="aE" type="number" inputmode="numeric" min="0" max="999" value="'+(l.exp[md]==null?'':l.exp[md])+'">':'')+'<label for="aQ">'+(l.cmp?'現在直接加入幾台（要用掃的就填 0）':'數量')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="999" value="'+(l.cmp?0:1)+'"><label for="aS">序號（可空白；多台用空白隔開，會以序號數量為準）</label><input id="aS" autocapitalize="characters" autocomplete="off"><div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+      if(a!=='ok') return; const sn=scanKit.up($('aS').value).split(/[\s,，、]+/).filter(Boolean), q=Number($('aQ').value), ex=l.cmp?$('aE').value:'';
+      if(sn.some(s=>!/^[0-9A-Z*\-]{4,25}$/.test(s))) return say('aM','序號只能是英文和數字（4 到 25 碼）',0);
+      if(!sn.length&&!(q>=0&&q<=999&&Math.floor(q)===q)) return say('aM','數量要是 0 到 999 的整數',0);
+      if(ex!==''&&!(Number(ex)>=0&&Number(ex)<=999&&Math.floor(Number(ex))===Number(ex))) return say('aM','應到數量要是 0 到 999 的整數',0);
+      if(!sn.length&&!q&&ex==='') return say('aM','請填數量',0);
+      const er=[]; sn.forEach(s=>{ const r=add(m,md,s); if(r) er.push(s+'：'+r); }); if(!sn.length&&q) add(m,md,'',q); if(ex!=='') l.exp[md]=Number(ex); keep(m); renderList(m);
+      if(er.length) say('aM',er.join('；'),0); else shut(); });
+  } else {
+    const used=l.items.filter(x=>x.model===md), left=p.serials.filter(s=>!used.some(x=>x.serial&&scanKit.sameSerial(x.serial,s))), free=Math.max(0,p.on-p.serials.length-used.filter(x=>!x.serial).reduce((a,x)=>a+x.qty,0));
+    if(!left.length&&!free) return dlg('<h3>'+E(p.name)+'</h3><p>'+(used.length?'在庫的都已經在清單裡了。':'這個商品現在沒有庫存，不能出貨。')+'</p>'+btns(['x','知道了','p']));
+    dlg('<h3>'+E(p.name)+'</h3><p class="dim" style="font-size:13px">現有 '+p.on+'・可賣 '+p.av+'</p>'+(left.length?'<div class="dim" style="font-size:13px">勾選要出貨的序號</div>'+left.map(s=>'<label class="ck"><input type="checkbox" value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+(free?'<label for="aQ">'+(left.length?'沒有登記序號的，要出幾台（有 '+free+' 台）':'數量（有 '+free+' 台）')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="'+free+'" value="'+(left.length?0:1)+'">':'')+'<div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+      if(a!=='ok') return; const c=[...$('db').querySelectorAll('.ck input:checked')].map(i=>i.value), q=free?Number($('aQ').value):0;
+      if(!(q>=0&&q<=free&&Math.floor(q)===q)) return say('aM','數量要是 0 到 '+free+' 的整數',0); if(!c.length&&!q) return say('aM','請勾序號或填數量',0);
+      c.forEach(s=>add(m,md,s)); if(q) add(m,md,'',q); renderList(m); shut(); });
+  }
+}
+/* 確認後送出 */
+function review(m){
+  const l=L[m]; if(l.stuck) return submit(m,null);
+  if(W[m]){ toast('還有一台沒加入，請先處理或取消'); $(m+'-wk').scrollIntoView({block:'center'}); return; }
+  const mods=[...new Set(l.items.map(x=>x.model))], bad=mods.map(x=>problems(m,x)&&P(x).name+'：'+problems(m,x)).filter(Boolean);
+  if(bad.length) return dlg('<h3>還不能送出</h3>'+bad.map(b=>'<p class="bad">'+E(b)+'</p>').join('')+btns(['x','回去修改','p']));
+  const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], t=l.kind==='退貨'?'退貨入庫':NAME[m];
+  dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+mods.map(md=>'<div class="li"><div style="flex:1">'+E(P(md).name)+'</div><b class="n">'+countOf(m,md)+' 台</b></div>').join('')
+    +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' 台').join('、')+'。差異會寫進備註。</p>':'')
+    +'<label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><label for="cO">'+(m==='in'&&l.kind==='進貨'?'進貨單號':'訂單號')+'（可空白）</label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"><label for="cN">備註（可空白）</label><input id="cN" maxlength="50" value="'+E(l.note)+'"><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
+    if(a!=='ok') return; const w=$('cW').value.trim(); if(!w){ say('cM','請填操作人，之後查紀錄才知道是誰',0); return $('cW').focus(); }
+    inv.setWho(w); l.order=$('cO').value.trim(); l.note=$('cN').value.trim(); l._ex=ex.map(x=>x[0].split('.')[0]+(x[1]<0?'少'+-x[1]:'多'+x[1])).join('、'); keep(m); submit(m,b); });
+}
+function submit(m, btn){
+  const l=L[m]; if(busy) return; if(!l.rid) l.rid=newRid(); keep(m); camOff();
+  send({a:'batch',type:l.kind,items:l.items,rid:l.rid,order:l.order,note:[l._ex&&'跟進貨單差異：'+l._ex,l.note].filter(Boolean).join('；'),resv:l.resv}, btn).then(d=>{
+    if(!d.ok){ l.rid=''; l.stuck=false; l.errs=d.errors||[{model:'',msg:d.msg}]; keep(m); renderList(m); shut(); toast(d.msg); return load(); }
+    L[m]=Object.assign(blank(m),{kind:l.kind}); last[m]=null; keep(m); renderList(m); shut(); say(m+'-msg','✔ '+d.msg+'，庫存已更新',1); toast('✔ '+d.msg,1); return load();
+  }).catch(err=>{ l.stuck=true; keep(m); shut(); renderList(m); toast('沒有收到回應，請按「再送一次」'); });
+}
+function shipResv(r){
+  if(!r||locked('out')) return; const go=()=>{ L.out=Object.assign(blank('out'),{resv:r.id,order:r.order||''}); keep('out'); renderList('out'); location.hash='out'; const p=P(r.model); if(p.serials.length) addManual('out',r.model); else { add('out',r.model,'',r.qty); renderList('out'); } };
+  if(L.out.items.length) dlg('<h3>換成這張預訂單？</h3><p>出貨清單上原本的 '+total('out')+' 台會拿掉。</p>'+btns(['x','先不要'],['ok','換成這張','p']), ()=>{ shut(); go(); }); else go();
+}
+
+/* ---------- 商品：明細、新增、修改、盤點 ---------- */
+function detail(x){
+  const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
+  return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' 台：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' 台沒有登記序號':''):(x.on?x.on+' 台都沒有登記序號，只記數量。':'目前沒有庫存。'))
+    +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' 台').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
+    +'<div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div></div>';
+}
+$('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const a=b.dataset.d, md=b.dataset.m;
+  if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } location.hash=a; addManual(a,md); }
+  if(a==='log'){ $('lq').value=md; renderLog(); location.hash='log'; }
+  if(a==='edit') prodForm(Object.assign({edit:true},P(md)));
+  if(a==='count') count(md);
+});
+$('addP').onclick=()=>prodForm({});
+function prodForm(p, cb){
+  const cats=[...new Set(S.stock.map(x=>x.cat).filter(Boolean))];
+  dlg('<h3>'+(p.edit?'修改商品':'新增商品')+'</h3><label for="pM">型號</label><input id="pM" autocapitalize="characters" autocomplete="off" maxlength="40" value="'+E(p.model||'')+'"'+(p.edit?' disabled':'')+' placeholder="例：GN-L243SVN"><label for="pN">品名（可空白，會用型號）</label><input id="pN" maxlength="60" value="'+E(p.name||'')+'"><div class="row"><div><label for="pC">類別</label><input id="pC" list="pCs" maxlength="20" value="'+E(p.cat||'')+'"><datalist id="pCs">'+cats.map(c=>'<option value="'+E(c)+'">').join('')+'</datalist></div><div><label for="pS">安全庫存</label><input id="pS" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe==null?0:p.safe)+'"></div></div>'+(p.edit?'':'<label for="pB">商品條碼（可空白）</label><input id="pB" maxlength="40" autocomplete="off" value="'+E(p.code||'')+'">')+'<div class="msg" id="pMsg"></div>'+btns(['x','取消'],['ok',p.edit?'儲存':'新增','p']), (a,b)=>{
+    if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:$('pC').value.trim(),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
+    send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
+}
+function count(md){
+  const p=P(md), lo=Math.max(0,p.on-p.serials.length), rid=newRid();
+  dlg('<h3>盤點　'+E(p.name)+'</h3><p class="dim" style="font-size:13px">系統現有 '+p.on+' 台。照現場實際狀況改，差額會自動算。</p>'+(p.serials.length?'<div class="dim" style="font-size:13px">找不到的序號請取消勾選</div>'+p.serials.map(s=>'<label class="ck"><input type="checkbox" checked value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+'<label for="kQ">'+(p.serials.length?'沒有登記序號的，實際有幾台':'實際有幾台')+'</label><input id="kQ" type="number" inputmode="numeric" min="0" max="999" value="'+lo+'"><label for="kN">原因（可空白）</label><input id="kN" maxlength="50"><label for="kW">操作人</label><input id="kW" maxlength="20" value="'+E(inv.who())+'"><div class="msg" id="kM"></div>'+btns(['x','取消'],['ok','儲存盤點','p']), (a,b)=>{
+    if(a!=='ok') return; const w=$('kW').value.trim(), q=$('kQ').value; if(q==='') return say('kM','請填實際數量',0); if(!w) return say('kM','請填操作人',0); inv.setWho(w);
+    send({a:'count',model:md,loose:Number(q),missing:[...$('db').querySelectorAll('.ck input:not(:checked)')].map(i=>i.value),note:$('kN').value.trim(),rid},b).then(d=>{ if(!d.ok) return say('kM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('kM',neterr(err),0)); });
+}
+
+/* ---------- 紀錄：一批一列，點開看序號、作廢 ---------- */
+let lOpen='';
+function renderLog(){
+  const q=$('lq').value.trim().toUpperCase(), g=[], by={};
+  S.log.forEach((x,i)=>{ const k=x.batch||'#'+i; if(!by[k]){ by[k]={k,batch:x.batch,x,rows:[]}; g.push(by[k]); } by[k].rows.push(x); });
+  const a=g.filter(b=>!q||b.rows.some(x=>(x.model+P(x.model).name+x.serial+x.order+x.who+(x.note||'')).toUpperCase().indexOf(q)>-1));
+  $('lList').innerHTML=a.length?a.map(b=>{ const x=b.x, v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'';
+    return '<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+Object.keys(c).map(m=>E(P(m).name)+' <b class="n">'+(x.type==='盤點調整'&&c[m]>0?'+':'')+c[m]+'</b> 台').join('、')+'</div><b class="n">'+sg+n+' 台</b></span><small>'+E(x.t)+'・'+E(x.who)+(x.order?'・'+E(x.order):'')+'</small></button>'
+      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+E(P(r.model).name)+'　'+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'不記序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+(x.note?'<div>備註：'+E(x.note)+'</div>':'')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join(''):'<p class="emp">'+(q?'找不到符合的紀錄':loaded?'還沒有紀錄':'讀取中…')+'</p>';
+}
+$('lq').addEventListener('input', renderLog);
+$('lList').addEventListener('click', e=>{ const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');
+  if(v) return dlg('<h3>作廢這一筆？</h3><p>庫存會回到這筆之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
+  if(b){ lOpen=lOpen===b.dataset.b?'':b.dataset.b; renderLog(); } });
 
 /* 預訂 */
 $('rGo').onclick=()=>{ if(busy) return; busy=true; say('rMsg','送出中…',1);
@@ -326,7 +590,7 @@ $('rGo').onclick=()=>{ if(busy) return; busy=true; say('rMsg','送出中…',1);
   .then(d=>{ say('rMsg',d.msg,d.ok); if(d.ok){ toast('✔ '+d.msg,1); $('rCust').value=''; $('rOrder').value=''; return load(); } }).catch(err=>say('rMsg',err.message,0)).finally(()=>busy=false); };
 $('rList').addEventListener('click', e=>{
   const s=e.target.closest('[data-ship]'), c=e.target.closest('[data-cancel]');
-  if(s){ const r=S.resvs.find(x=>x.id===s.dataset.ship); location.hash='scan'; $('mModel').value=r.model; resvOpts(); $('mResv').value=r.id; $('mQty').value=r.qty; $('mOrder').value=r.order||''; say('mvMsg','已帶入預訂單 '+r.id+'，確認後按「銷貨」',1); }
+  if(s) shipResv(S.resvs.find(x=>x.id===s.dataset.ship));
   if(c&&!busy){ busy=true; inv.post({a:'cancel',id:c.dataset.cancel,who:who()}).then(d=>{ toast((d.ok?'✔ ':'')+d.msg,d.ok); if(d.ok) return load(); }).finally(()=>busy=false); }
 });
 
@@ -348,11 +612,11 @@ $('file').addEventListener('change', ()=>{
 });
 $('ocrOut').addEventListener('click', e=>{ const b=e.target.closest('[data-o]'); const o=window._ocrOrder; if(!b||!o) return;
   if(b.dataset.o==='resv'){ location.hash='resv'; $('rModel').value=o.model; $('rOrder').value=o.no; }
-  else { location.hash='scan'; $('mModel').value=o.model; resvOpts(); const r=S.resvs.find(x=>x.order===o.no); if(r) $('mResv').value=r.id; $('mOrder').value=o.no; say('mvMsg','已帶入訂單 '+o.no+(r?'與預訂單 '+r.id:'')+'，確認後按「銷貨」',1); } });
+  else { const r=S.resvs.find(x=>x.order===o.no); if(r) shipResv(r); else { L.out.order=o.no; keep('out'); location.hash='out'; addManual('out',o.model); } } });
 
 show(location.hash.slice(1));
 if(!window.API_URL){ toast('尚未接上後端'); } else load();
-setInterval(()=>{ if(document.visibilityState==='visible' && window.API_URL && !busy) load(); }, 30000);
+setInterval(()=>{ if(document.visibilityState==='visible' && window.API_URL && !busy && !$('dlg').open) load(); }, 30000);
 }
 </script>
 </body>
