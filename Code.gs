@@ -4,7 +4,7 @@
  *
  * 分頁：商品、異動、預訂單、訂單對照、Health
  * 讀：GET  ?a=state | ?a=lookup&code=… | ?a=order&no=…
- * 寫：POST text/plain JSON {a:'move'|'batch'|'count'|'void'|'product'|'bind'|'note'|'reserve'|'cancel'|'ocr', …, test?:true}
+ * 寫：POST text/plain JSON {a:'move'|'batch'|'count'|'void'|'product'|'bind'|'note'|'import'|'reserve'|'cancel'|'ocr', …, test?:true}
  *
  * 1229 版：整批進出貨（batch）、作廢（void）、新增／修改商品（product）、條碼對應（bind）。
  * 部署後第一次有人開網頁時，會自動補上新欄位與 6 個範例商品（upgrade_），不用另外執行 setup。
@@ -142,8 +142,8 @@ function checkVoid(products, moves, resvs, batch) {
   for (i = 0; i < mine.length; i++) {
     x = mine[i]; r = by[x.model];
     if (!r || !x.serial) continue;
-    if (x.type === '銷貨' || x.type === '盤點調整') { if (stockSerial(r, x.serial)) return '序號 ' + x.serial + ' 之後又入庫了，要先作廢那一筆'; }
-    else if (!stockSerial(r, x.serial)) return '序號 ' + x.serial + ' 已經出貨，要先作廢那筆出貨';
+    if (x.type === '銷貨' || (x.type === '盤點調整' && Number(x.qty) < 0)) { if (stockSerial(r, x.serial)) return '序號 ' + x.serial + ' 之後又入庫了，要先作廢那一筆'; }
+    else if (!stockSerial(r, x.serial)) return '序號 ' + x.serial + ' 已經不在庫，要先作廢後面那一筆';
   }
   var id = mine[0].type === '銷貨' ? String(mine[0].resv || '') : '';
   var after = calcStock(products, moves.filter(function (m) { return m.batch !== batch; }),
@@ -193,6 +193,77 @@ function checkCode(products, model, code) {
   if (!/^[0-9A-Z.\-_\/]{4,40}$/.test(code)) return '條碼格式不對';
   var o = products.filter(function (x) { return up_(x.model) !== up_(model) && x.codes.indexOf(code) > -1; })[0];
   return o ? '這個條碼已經對應到「' + o.name + '」' : null;
+}
+
+/* Excel 匯入：算出要新增、修改哪些商品，台數與序號要怎麼調整。
+   空白的格子不改；檔案裡沒有的型號不動。有任何一列錯就整份不寫 */
+function planImport(d, rows) {
+  var out = { errors: [], add: [], edit: [], move: [], moves: [], same: 0 }, seen = {}, seenSn = {}, codeOf = {}, by = {}, st = {};
+  function txt(v) { return String(v == null ? '' : v).replace(/\r/g, '').trim(); }
+  d.products.forEach(function (x) { by[up_(x.model)] = x; x.codes.forEach(function (c) { codeOf[c] = up_(x.model); }); });
+  d.stock.forEach(function (x) { st[up_(x.model)] = x; });
+  if (!rows || !rows.length) { out.errors.push({ n: 0, model: '', msg: '檔案裡沒有商品' }); return out; }
+  if (rows.length > 3000) { out.errors.push({ n: 0, model: '', msg: '一次最多 3000 列，請分批' }); return out; }
+  rows.forEach(function (w) {
+    var md = up_(w.model), x = by[md], r = st[md] || { on: 0, rs: 0, serials: [] }, er = [];
+    function bad(m) { er.push(m); }
+    if (!md) return out.errors.push({ n: w.n, model: '', msg: '沒有填型號' });
+    if (seen[md]) return out.errors.push({ n: w.n, model: md, msg: '型號重複，第 ' + seen[md] + ' 列已經有了' });
+    seen[md] = w.n;
+    if (!x && !/^[^\s=+@'"<>\-][^\s'"<>]{1,39}$/.test(md)) bad('型號要 2 到 40 個字，中間不能有空白');
+    var name = txt(w.name), note = txt(w.note), safe = txt(w.safe), cat0 = x ? x.cat.split('｜') : [], c = [txt(w.big), txt(w.br), txt(w.kind)];
+    if (name.length > 60) bad('品名最多 60 個字');
+    if (note.length > 500) bad('備註最多 500 字');
+    if (c.join('').indexOf('｜') > -1) bad('分類不能有「｜」');
+    if (safe && !(Number(safe) >= 0 && Number(safe) <= 999 && Math.floor(Number(safe)) === Number(safe))) bad('安全庫存要是 0 到 999 的整數');
+    var codes = up_(w.code).split(/[\s,，、]+/).filter(String);
+    codes.forEach(function (k) {
+      if (!/^[0-9A-Z.\-_\/]{4,40}$/.test(k)) bad('商品條碼 ' + k + ' 格式不對');
+      else if (codeOf[k] && codeOf[k] !== md) bad('商品條碼 ' + k + ' 已經對應到 ' + codeOf[k]);
+      else codeOf[k] = md;
+    });
+    /* 台數與序號 */
+    var qt = txt(w.qty), sn = up_(w.sn).split(/[\s,，、;；]+/).filter(String), cur = r.serials.map(String), loose0 = r.on - cur.length, loose = loose0, plus = [], minus = [];
+    if (qt && !(Number(qt) >= 0 && Number(qt) <= 999 && Math.floor(Number(qt)) === Number(qt))) bad('現有台數要是 0 到 999 的整數');
+    else {
+      sn.forEach(function (k, i) {
+        if (!/^[0-9A-Z*\-]{4,25}$/.test(k)) return bad('序號 ' + k + ' 格式不對');
+        if (seenSn[k]) return bad('序號 ' + k + ' 重複了');
+        seenSn[k] = 1;
+        var o = findSerial(d.stock, k); if (o && up_(o.model) !== md) return bad('序號 ' + k + ' 已經登記在 ' + o.model);
+      });
+      if (sn.length) {
+        plus = sn.filter(function (k) { return !cur.some(function (y) { return sameSerial(y, k); }); });
+        minus = cur.filter(function (y) { return !sn.some(function (k) { return sameSerial(y, k); }); });
+        if (qt && Number(qt) < sn.length) bad('現有台數 ' + qt + ' 比序號 ' + sn.length + ' 個還少');
+        else loose = qt ? Number(qt) - sn.length : 0;
+      } else if (qt) {
+        if (Number(qt) === 0) { minus = cur; loose = 0; }
+        else if (Number(qt) < cur.length) bad('要減到 ' + qt + ' 台，請在序號欄留下還在的序號');
+        else loose = Number(qt) - cur.length;
+      }
+    }
+    var to = cur.length + plus.length - minus.length + loose;
+    if (!er.length && to < r.rs) bad('有 ' + r.rs + ' 台已被預訂，不能改成 ' + to + ' 台');
+    if (er.length) return out.errors.push({ n: w.n, model: md, msg: er.join('；') });
+    var cat = c.join('') ? [0, 1, 2].map(function (i) { return c[i] || cat0[i] || ''; }).join('｜').replace(/｜+$/, '') : (x ? x.cat : '其他');
+    if (/^｜/.test(cat)) cat = '其他' + cat;
+    var ch = [];
+    if (!x) out.add.push({ model: md, name: name || md, cat: cat, safe: Number(safe) || 0, codes: codes, note: note, to: to });
+    else {
+      var nw = { model: x.model, name: name || x.name, cat: cat, safe: safe ? Number(safe) : Number(x.safe) || 0, codes: codes.length ? codes : x.codes, note: note || x.note };
+      if (nw.name !== x.name.trim()) ch.push('品名'); if (nw.cat !== x.cat) ch.push('分類'); if (nw.safe !== (Number(x.safe) || 0)) ch.push('安全庫存');
+      if (nw.codes.join(' ') !== x.codes.join(' ')) ch.push('商品條碼'); if (nw.note !== x.note) ch.push('備註');
+      if (ch.length) { nw.fields = ch; out.edit.push(nw); }
+    }
+    var m = x ? x.model : md;
+    minus.forEach(function (k) { out.moves.push({ model: m, qty: -1, serial: k }); });
+    plus.forEach(function (k) { out.moves.push({ model: m, qty: 1, serial: k }); });
+    if (loose !== loose0) out.moves.push({ model: m, qty: loose - loose0, serial: '' });
+    if (x && (plus.length || minus.length || loose !== loose0)) out.move.push({ model: m, name: x.name, from: r.on, to: to, plus: plus.length, minus: minus.length });
+    else if (x && !ch.length) out.same++;
+  });
+  return out;
 }
 
 /* 檢查一筆異動能不能做，回傳錯誤訊息或 null */
@@ -260,7 +331,7 @@ function Utilities_fmt(d, f) {
   return f === 'yyMMdd' ? String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) : d.toISOString();
 }
 
-if (typeof module !== 'undefined') module.exports = { calcStock: calcStock, lookupCode: lookupCode, checkMove: checkMove, checkReserve: checkReserve, extractNos: extractNos, clean: clean, nextId: nextId, checkBatch: checkBatch, checkVoid: checkVoid, checkProduct: checkProduct, countRows: countRows, sameSerial: sameSerial };
+if (typeof module !== 'undefined') module.exports = { calcStock: calcStock, lookupCode: lookupCode, checkMove: checkMove, checkReserve: checkReserve, extractNos: extractNos, clean: clean, nextId: nextId, checkBatch: checkBatch, checkVoid: checkVoid, checkProduct: checkProduct, planImport: planImport, countRows: countRows, sameSerial: sameSerial };
 
 /* ---------- 測試密碼與客戶資料 ----------
  * 這份放在公開的 GitHub，所以密碼和客戶庫存都不寫在這裡；
@@ -286,6 +357,8 @@ function readAll_() {
   return { products: products, moves: moves, resvs: resvs, stock: calcStock(products, moves, resvs) };
 }
 function fmt_(d) { return d instanceof Date ? Utilities.formatDate(d, 'Asia/Taipei', 'MM/dd HH:mm') : String(d || ''); }
+function day_(d) { return d instanceof Date ? Utilities.formatDate(d, 'Asia/Taipei', 'yyyy-MM-dd') : ''; }
+function logRow_(x) { return { t: fmt_(x.t), ym: day_(x.t).slice(0, 7), type: x.type, model: x.model, qty: x.qty, serial: x.serial, order: x.order, resv: x.resv, who: x.who, note: x.note, batch: x.batch, state: x.state, why: x.why, to: x.to }; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 function health_(kind) {
@@ -312,15 +385,23 @@ function doGet(e) {
       var o = rows_('訂單對照').filter(function (r) { return String(r[0]).toUpperCase() === no; })[0];
       return out_({ ok: true, order: o ? { no: o[0], model: String(o[1]), sales: o[2], state: o[3] } : null });
     }
-    var today = Utilities.formatDate(new Date(), 'Asia/Taipei', 'MM/dd');
+    var moved = d.moves.filter(function (x) { return x.batch !== 'opening'; });
+    /* 某年或某月的紀錄：ym 是 2026 或 2026-12，空白是全部；最多 3000 列（從新的算） */
+    if (p.a === 'log') {
+      var ym = String(p.ym || ''), hitL = moved.filter(function (x) { return !ym || day_(x.t).indexOf(ym) === 0; });
+      return out_({ ok: true, cut: hitL.length > 3000, log: hitL.slice(-3000).reverse().map(logRow_) });
+    }
+    var months = {}; moved.forEach(function (x) { var k = day_(x.t).slice(0, 7); if (k) months[k] = (months[k] || 0) + 1; });
+    var today = day_(new Date());
     var cnt = { 進貨: 0, 退貨: 0, 銷貨: 0, 預訂: 0 };
-    d.moves.forEach(function (x) { if (x.state !== '作廢' && fmt_(x.t).indexOf(today) === 0 && cnt[x.type] != null) cnt[x.type] += Number(x.qty) || 0; });
-    d.resvs.forEach(function (x) { if (fmt_(x.t).indexOf(today) === 0) cnt['預訂'] += x.qty; });
+    d.moves.forEach(function (x) { if (x.state !== '作廢' && day_(x.t) === today && cnt[x.type] != null) cnt[x.type] += Number(x.qty) || 0; });
+    d.resvs.forEach(function (x) { if (day_(x.t) === today) cnt['預訂'] += x.qty; });
     return out_({
       ok: true, ver: 2,
       stock: d.stock.map(function (r) { return { model: r.model, name: r.name, cat: r.cat, safe: r.safe, on: r.on, rs: r.rs, av: r.av, low: r.low, codes: r.codes, note: r.note, serials: r.serials.slice(-300) }; }),
       resvs: d.resvs.filter(function (x) { return x.status === '保留中'; }).map(function (x) { return { id: x.id, t: fmt_(x.t), model: x.model, qty: x.qty, cust: x.cust, order: x.order }; }),
-      log: d.moves.filter(function (x) { return x.batch !== 'opening'; }).slice(-150).reverse().map(function (x) { return { t: fmt_(x.t), type: x.type, model: x.model, qty: x.qty, serial: x.serial, order: x.order, resv: x.resv, who: x.who, note: x.note, batch: x.batch, state: x.state, why: x.why, to: x.to }; }),
+      months: months,
+      log: moved.slice(-150).reverse().map(logRow_),
       today: cnt
     });
   } catch (err) { health_('err'); return out_({ ok: false, msg: String(err) }); }
@@ -348,7 +429,7 @@ function doPost(e) {
       health_('write');
       return out_({ ok: true, msg: q.type + ' ' + q.model + ' ' + q.qty + ' 台' });
     }
-    if (p.a === 'batch' || p.a === 'count') {
+    if (p.a === 'batch' || p.a === 'count' || p.a === 'import') {
       var rid = String(p.rid || '').replace(/[^0-9A-Za-z\-]/g, '').slice(0, 40);
       if (rid.length < 8) return out_({ ok: false, msg: '缺少批次編號，請重新整理網頁' });
       /* 同一批重複送出（連點、網路斷線重送）只記一次 */
@@ -360,6 +441,21 @@ function doPost(e) {
         append_('異動', cr.rows.map(function (x) { return [now, '盤點調整', x.model, x.qty, x.serial, '', '', who, clean(p.note, 100), rid, '']; }), [3, 5]);
         health_('write');
         return out_({ ok: true, msg: '盤點完成，現有 ' + cr.left + ' 台' });
+      }
+      if (p.a === 'import') {
+        var im = planImport(d, p.rows), sum = { add: im.add, edit: im.edit.map(function (x) { return { model: x.model, name: x.name, fields: x.fields }; }), move: im.move, same: im.same, errors: im.errors };
+        if (im.errors.length) return out_({ ok: false, plan: sum, msg: '有 ' + im.errors.length + ' 列要修正，整份都還沒匯入' });
+        if (p.test) return out_({ ok: true, test: true, plan: sum });
+        if (im.edit.length) {
+          var shp = ss_().getSheetByName('商品'), rg = shp.getRange(2, 1, shp.getLastRow() - 1, 6), pv = rg.getValues(), eb0 = {};
+          im.edit.forEach(function (x) { eb0[up_(x.model)] = x; });
+          pv = pv.map(function (r) { var x = eb0[up_(r[0])]; return x ? [r[0], clean(x.name, 60), clean(x.cat, 60), x.safe, x.codes.join(' '), lead_(x.note)] : r; });
+          shp.getRange(2, 5, pv.length, 2).setNumberFormat('@'); rg.setValues(pv);
+        }
+        if (im.add.length) append_('商品', im.add.map(function (x) { return [x.model, clean(x.name, 60), clean(x.cat, 60), x.safe, x.codes.join(' '), lead_(x.note)]; }), [1, 2, 5, 6]);
+        if (im.moves.length) append_('異動', im.moves.map(function (x) { return [now, '盤點調整', x.model, x.qty, x.serial, '', '', who, 'Excel 匯入', rid, '', '', '']; }), [3, 5, 6, 13]);
+        health_('write');
+        return out_({ ok: true, msg: '匯入完成：新增 ' + im.add.length + ' 個型號，修改 ' + im.edit.length + ' 個，調整台數或序號 ' + im.move.length + ' 個' });
       }
       var c = checkBatch(d.stock, d.resvs, p);
       if (c.errors.length) return out_({ ok: false, msg: c.errors[0].msg, errors: c.errors });
@@ -399,7 +495,7 @@ function doPost(e) {
       if (nt.length > 500) return out_({ ok: false, msg: '備註最多 500 字' });
       if (p.old != null && String(p.old) !== np.note) return out_({ ok: false, msg: '這個備註剛被別人改過，請關掉重新開啟再改' });
       if (p.test) return out_({ ok: true, test: true });
-      ss_().getSheetByName('商品').getRange(productRow_(np.model), 6).setNumberFormat('@').setValue(/^[=+\-@]/.test(nt) ? ' ' + nt : nt);   // 開頭空一格，避免被當成公式
+      ss_().getSheetByName('商品').getRange(productRow_(np.model), 6).setNumberFormat('@').setValue(lead_(nt));
       health_('write');
       return out_({ ok: true, msg: nt ? '備註已儲存' : '備註已清空' });
     }
@@ -444,6 +540,8 @@ function append_(tab, rows, textCols) {
   textCols.forEach(function (c) { sh.getRange(at, c, rows.length, 1).setNumberFormat('@'); });
   sh.getRange(at, 1, rows.length, rows[0].length).setValues(rows);
 }
+/* 開頭空一格，避免被當成公式 */
+function lead_(t) { return /^[=+\-@]/.test(t) ? ' ' + t : t; }
 function productRow_(model) {
   var sh = ss_().getSheetByName('商品'), v = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
   for (var i = 1; i < v.length; i++) if (up_(v[i][0]) === up_(model)) return i + 1;
@@ -470,8 +568,9 @@ function upgrade_(needLock) {
   }
   var ss = ss_(), a = ss.getSheetByName('商品'), b = ss.getSheetByName('異動');
   if (typeof CLIENT_STOCK !== 'undefined') {
-    /* 舊的測試分頁改名留著，不刪；另開新的，放客戶的商品與期初數量 */
-    ['商品', '異動', '預訂單'].forEach(function (t) {
+    /* 舊分頁先改名，另開新的放客戶庫存表的商品與期初數量；都寫好之後，確定是測試資料才刪掉舊的 */
+    var old = rows_('商品'), isTest = old.every(function (r) { return /測試/.test(String(r[1])) || SAMPLES.some(function (x) { return x[0] === up_(r[0]); }); }), TB = ['商品', '異動', '預訂單', '訂單對照'];
+    TB.forEach(function (t) {
       var o = ss.getSheetByName(t); if (o) o.setName(t + '_舊測試');
       var n = ss.insertSheet(t); n.appendRow(TABS[t]); n.setFrozenRows(1); n.getRange(1, 1, 1, TABS[t].length).setFontWeight('bold');
     });
@@ -485,6 +584,7 @@ function upgrade_(needLock) {
     append_('異動', all, [3, 5]);
     SpreadsheetApp.flush();
     pr.setProperty('SCHEMA', '2');
+    if (isTest) TB.forEach(function (t) { var o = ss.getSheetByName(t + '_舊測試'); if (o) ss.deleteSheet(o); });
     return;
   }
   a.getRange(1, 5, 1, 2).setValues([['條碼', '備註']]).setFontWeight('bold');

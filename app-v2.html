@@ -146,6 +146,7 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 #pk .cg{border:0;box-shadow:none;padding:0;margin:0}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .basic #sSum{display:none}
+.mh{font-size:13px;font-weight:600;color:var(--mute);padding:12px 0 4px}
 .wr{display:flex;width:100%;gap:10px;align-items:center;margin-top:8px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:14px;text-align:left}.wr span{flex:1;min-width:0;overflow-wrap:anywhere}.wr b{font-weight:600}.wr i,.wg i{font-style:normal;color:var(--mute);margin-left:8px}.wr u{font-size:13px;white-space:nowrap}
 .wg{margin-top:12px;font-size:13px;overflow-wrap:anywhere}
 .cks{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin-top:4px}.cks label{display:flex;gap:7px;align-items:center;margin:0;min-height:36px;font:500 14px var(--fn);color:var(--ink)}.cks input[type=checkbox]{width:19px;height:19px;min-height:19px;padding:0}.cks input[type=number]{width:72px}
@@ -259,7 +260,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
 
   <!-- 庫存 -->
   <section class="tab" id="t-stock">
-    <div class="shd"><h2>庫存狀況</h2><button class="ib" data-help="start" aria-label="怎麼試用">?</button><span class="upd" id="sUpd"></span><button class="ib" id="sRe" aria-label="重新整理" title="重新整理">↻</button></div>
+    <div class="shd"><h2>庫存狀況</h2><button class="btn sm" id="xlB">匯入／匯出</button><button class="ib" data-help="start" aria-label="怎麼試用">?</button><span class="upd" id="sUpd"></span><button class="ib" id="sRe" aria-label="重新整理" title="重新整理">↻</button></div>
     <div class="sum" id="sSum"></div>
     <input id="sq" type="search" placeholder="搜尋全部商品：型號、條碼、序號" aria-label="搜尋全部商品">
     <div id="sNav"></div>
@@ -271,6 +272,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
   <section class="tab" id="t-log">
     <div class="shd"><h2>進出紀錄</h2></div>
     <div class="card"><div class="kpis" id="kp"></div></div>
+    <div class="two" id="lp" style="margin-bottom:8px" hidden><select id="ly" aria-label="年份"></select><select id="lm" aria-label="月份"></select></div>
     <input id="lq" type="search" placeholder="搜尋型號、序號、單號、客人或廠商" style="margin-bottom:8px">
     <select id="lw" aria-label="原因" style="margin-bottom:12px" hidden></select>
     <div class="card" id="lList"></div>
@@ -289,6 +291,8 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
 <script src="api.js?v=4"></script>
 <script src="vendor/zxing-reader.js"></script>
 <script src="scan.js?v=1"></script>
+<script src="vendor/fflate.js"></script>
+<script src="xl.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), E = inv.esc;
@@ -302,7 +306,7 @@ const P = m => S.stock.find(x => x.model === m) || { model: m, name: m, on: 0, a
 /* 分頁 */
 const TABS = ['stock','in','out','log','ocr','resv'];
 function show(t){ if(t==='scan') t='in'; if(TABS.indexOf(t)<0 || (t==='resv' && document.body.classList.contains('no-resv'))) t='stock'; document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on', s.id==='t-'+t)); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t)); camOff(); document.querySelector('main').scrollTop=0; }
-$('nav').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.t==='log'&&location.hash!=='#log'){ $('lq').value=''; $('lw').value=''; renderLog(); } location.hash=b.dataset.t; });
+$('nav').addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.t==='log'&&location.hash!=='#log'){ $('lq').value=''; $('lw').value=''; lAuto=true; renderLog(); } location.hash=b.dataset.t; });
 addEventListener('hashchange', ()=>show(location.hash.slice(1)));
 
 function toast(t, good){ const x=$('toast'); ($('dlg').open?$('dlg'):document.body).append(x); x.textContent=t; x.style.color=good?'#BFE3C8':'#FFC9C2'; x.style.display='block'; clearTimeout(x._t); x._t=setTimeout(()=>x.style.display='none', 3200); }
@@ -399,7 +403,7 @@ function send(obj, btn){
 /* ---------- 說明 ---------- */
 const OPEN='app-v2.html?openExternalBrowser=1';
 const HELP={
- start:'<h3>怎麼試用</h3><p>這裡是測試環境，商品和數量照 12/15 的庫存表放進來，跟你們原本的試算表不相連，可以放心按，按錯可以作廢。表上備註的序號也放進來了，店裡現有的貨可以直接掃來試「出貨」；再掃去進貨會提醒已經在庫。</p><ol><li><b>進貨</b>：按「進貨點收」→「開相機掃碼」，對著箱子上的貼紙。型號和序號都讀到就自動加入一台，接著掃下一台，最後按「確認入庫」。</li><li><b>看庫存</b>：回到「庫存」，數字會跟著增加；點商品可以看到剛才的序號。</li><li><b>出貨</b>：按「出貨」，掃同一個序號，按「確認出貨」。</li><li><b>查紀錄</b>：「紀錄」裡看得到誰、什麼時候、哪幾台；按錯就在這裡作廢，庫存會還原。</li></ol><p class="dim" style="font-size:13px">手邊沒有商品時，可以掃<a href="test-barcodes.html" target="_blank" rel="noopener">測試用條碼</a>，或直接用打字、選商品的方式試。</p>',
+ start:'<h3>怎麼試用</h3><p>這裡是測試環境，商品和數量照 12/15 的庫存表放進來，跟你們原本的試算表不相連，可以放心按，按錯可以作廢。表上備註的序號也放進來了，店裡現有的貨可以直接掃來試「出貨」；再掃去進貨會提醒已經在庫。</p><ol><li><b>進貨</b>：按「進貨點收」→「開相機掃碼」，對著箱子上的貼紙。型號和序號都讀到就自動加入一台，接著掃下一台，最後按「確認入庫」。</li><li><b>看庫存</b>：回到「庫存」，數字會跟著增加；點商品可以看到剛才的序號。</li><li><b>出貨</b>：按「出貨」，掃同一個序號，按「確認出貨」。</li><li><b>查紀錄</b>：「紀錄」裡看得到誰、什麼時候、哪幾台；按錯就在這裡作廢，庫存會還原。</li></ol><p class="dim" style="font-size:13px">手邊沒有商品時，可以直接用打字、選商品的方式試。</p>',
  in:'<h3>進貨點收</h3><ol><li>鏡頭對著貼紙，讓「商品條碼」和「製造號碼（S/N）」兩個條碼一起入鏡，距離約 15 到 25 公分。</li><li>兩個都讀到會嗶一聲並自動加入；只讀到一個時，畫面會告訴你還缺什麼。</li><li>同一台重複掃不會多算。</li><li>按「確認入庫」之前，庫存都不會變。</li></ol><p class="dim" style="font-size:13px">沒看過的商品條碼，第一次要選是哪個商品，之後就會記住。沒掃完離開也沒關係，清單會留在這支手機上。</p>',
  out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有台數時會擋下來。</li></ol><p class="dim" style="font-size:13px">每個家電下面都有自己的原因，先預設「出給客人」；不一樣的點「改原因」（回門市、退給供應商、同業往來、移倉），少見的情況選「其他」寫備註。按確認之前，庫存都不會變。</p>'
 };
@@ -516,10 +520,18 @@ document.querySelectorAll('[data-photo]').forEach(i=>i.addEventListener('change'
 
 /* 相機 */
 function camOff(){ scanKit.stop(); ['in','out'].forEach(m=>{ $(m+'-vw').classList.remove('on'); $(m+'-cb').style.display=''; $(m+'-v').srcObject=null; $(m+'-fl').textContent=''; }); }
+/* 相機打不開的原因不同，該做的事也不同 */
+function camWhy(err){
+  const ua=navigator.userAgent, ph=/iPhone|iPad|iPod/i.test(ua)?'Safari':'Chrome', no=/NotAllowed|Permission|Security/i.test(err.name+err.message);
+  if(window.claude||window.top!==window) return '預覽頁裡不能開相機，手機不用另外設定。請先用「用照片讀」；正式網頁用 '+ph+' 開就可以掃。';
+  if(/ Line\/|FBAN|FBAV|Instagram|MicroMessenger/i.test(ua)) return '在 LINE 這類 App 裡開不了相機。請按右上角或右下角的選單，改用 '+ph+' 開啟；或先用「用照片讀」。';
+  if(no) return '相機被擋住了。請點網址列旁的圖示，在「網站設定」或「權限」把相機改成「允許」，再重新整理。或先用「用照片讀」。';
+  return (/NotFound|DevicesNotFound/i.test(err.name)?'這台裝置找不到相機。':'相機開不起來，可能正被其他 App 使用。')+'請改用「用照片讀」或手打。';
+}
 function camOn(m){
   if(locked(m)) return; say(m+'-msg',''); $(m+'-vw').classList.add('on'); $(m+'-cb').style.display='none'; $(m+'-fl').textContent='相機開啟中…';
   scanKit.start($(m+'-v'), r=>feed(m,r,'cam')).then(c=>{ $(m+'-fl').textContent='讓商品條碼和序號（S/N）一起入鏡'; const t=$(m+'-tor'); let on=false; t.hidden=!c.torch; t.onclick=()=>{ on=!on; c.torch(on).catch(()=>{}); }; })
-  .catch(err=>{ camOff(); const no=/NotAllowed|Permission/i.test(err.name+err.message); say(m+'-msg',(no?'相機權限沒有開。請在瀏覽器設定允許相機，':'這裡開不了相機。')+(/ Line\//i.test(navigator.userAgent)?'請改用手機瀏覽器開啟，':'')+'或改用「用照片讀」、手打。',0); });
+  .catch(err=>{ camOff(); say(m+'-msg',camWhy(err),0); });
 }
 document.addEventListener('visibilitychange', ()=>{ if(document.hidden) camOff(); });
 
@@ -659,11 +671,33 @@ function detail(x){
 }
 $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const a=b.dataset.d, md=b.dataset.m;
   if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } addManual(a,md); }
-  if(a==='log'){ $('lq').value=md; renderLog(); location.hash='log'; }
+  if(a==='log'){ $('lq').value=md; $('lw').value=''; lAuto=false; lY=lM=''; renderLog(); location.hash='log'; }
   if(a==='edit') prodForm(Object.assign({edit:true},P(md)));
   if(a==='count') count(md); if(a==='note') noteForm(md);
 });
 $('addP').onclick=()=>prodForm({});
+/* ---------- Excel 匯入／匯出 ---------- */
+$('xlB').onclick=()=>{ if(!loaded) return toast('庫存資料還沒讀完，請稍等');
+  dlg('<h3>Excel 匯入／匯出</h3><div class="row"><button class="btn" data-a="+all">匯出目前庫存</button><button class="btn" data-a="+tpl">下載空白範本</button></div>'
+  +'<label class="btn p" style="display:grid;place-items:center;margin:10px 0 0;cursor:pointer;color:#fff">匯入 Excel 檔<input type="file" id="xlF" accept=".xlsx" style="display:none"></label>'
+  +'<p class="dim" style="font-size:13px;margin:10px 0 0">請用上面兩種檔案修改後再匯入。空白的格子不會改，檔案裡沒有的型號也不會動。匯入前會先列出要改什麼。</p><div class="msg" id="xM"></div>'+btns(['x','關閉']), a=>{
+    const tpl=a==='+tpl'; if(!tpl&&a!=='+all') return; const n=new Date(), d=n.getFullYear()+('0'+(n.getMonth()+1)).slice(-2)+('0'+n.getDate()).slice(-2);
+    const rows=tpl?[]:S.stock.map(x=>{ const c=(x.cat||'').split('｜'); return [x.model,x.name,c[0]||'',c[1]||'',c[2]||'',(x.codes||[]).join(' '),x.on,x.serials.join('\n'),x.safe||0,x.note||'']; });
+    xl.save(tpl?'庫存匯入範本.xlsx':'庫存_'+d+'.xlsx', xl.build(rows,BIG)).then(()=>say('xM',tpl?'✔ 範本已下載':'✔ 已匯出 '+rows.length+' 個型號',1)).catch(e=>say('xM',e&&e.code==='declined'?'沒有存檔':'這裡不能存檔，請改用電腦或手機的瀏覽器開啟',0)); });
+  $('xlF').addEventListener('change', e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return; say('xM','讀取中…',1);
+    xl.read(f).then(rows=>{ if(!rows.length) throw new Error('檔案裡沒有商品'); return inv.post({a:'import',test:true,rid:newRid(),who:who(),rows}).then(d=>{ if(!d.plan) throw new Error(d.msg); xlPlan(rows,d.plan); }); }).catch(err=>{ if($('xM')) say('xM',neterr(err),0); }); });
+};
+function xlPlan(rows, p){
+  const cut=(a,f,n)=>a.slice(0,n||6).map(f).join('')+(a.length>(n||6)?'<p class="dim" style="font-size:13px;margin:6px 0 0">…還有 '+(a.length-(n||6))+' 個</p>':''), li=(t,v)=>'<div class="li"><div style="flex:1;min-width:0;overflow-wrap:anywhere">'+E(t)+'</div><span>'+E(v)+'</span></div>', sec=(t,h)=>'<div class="wg"><b>'+t+'</b></div>'+h;
+  if(p.errors.length) return dlg('<h3>有 '+p.errors.length+' 列要修正</h3><p class="dim" style="font-size:13px;margin:0">整份都還沒匯入，改好再匯入一次。</p>'+cut(p.errors,x=>'<div class="li"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+(x.n?'第 '+x.n+' 列':'')+'</b> '+E(x.model)+'<br><span class="bad" style="font-size:13px">'+E(x.msg)+'</span></div></div>',20)+btns(['x','知道了','p']));
+  const n=p.add.length+p.edit.length+p.move.length; if(!n) return dlg('<h3>沒有要改的</h3><p>檔案裡 '+p.same+' 個型號都跟現在一樣。</p>'+btns(['x','知道了','p']));
+  const rid=newRid(), nb=[...new Set(p.add.map(x=>x.cat.split('｜')[0]))].filter(b=>BIG.indexOf(b)<0&&!S.stock.some(x=>cp(x).big===b));
+  dlg('<h3>確認匯入</h3>'+(p.add.length?sec('新增 '+p.add.length+' 個型號',cut(p.add,x=>li(x.name,x.to+' 台'))):'')+(p.move.length?sec('調整台數或序號 '+p.move.length+' 個',cut(p.move,x=>li(x.name,x.from===x.to?'換序號':x.from+' → '+x.to+' 台'))):'')+(p.edit.length?sec('修改資料 '+p.edit.length+' 個',cut(p.edit,x=>li(x.name,x.fields.join('、')))):'')
+    +(nb.length?'<p class="er" style="color:var(--warn)">會多出新的大類：'+E(nb.join('、'))+'</p>':'')+(p.same?'<p class="dim" style="font-size:13px;margin:8px 0 0">另外 '+p.same+' 個型號沒有變。</p>':'')
+    +'<label for="xW">操作人</label><input id="xW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><div class="msg" id="xM"></div>'+btns(['x','取消'],['ok','確認匯入','p']), (a,b)=>{
+      if(a!=='ok') return; const w=$('xW').value.trim(); if(!w) return say('xM','請填操作人',0); inv.setWho(w);
+      send({a:'import',rid,rows},b).then(d=>{ if(!d.ok) return d.plan&&d.plan.errors.length?xlPlan(rows,d.plan):say('xM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('xM',neterr(err)+'（重按不會重複計算）',0)); });
+}
 function prodForm(p, cb){
   const c0=p.model&&p.cat?cp(p):(S.stock.filter(x=>sBig&&cp(x).big===sBig).map(cp).find(c=>(!sBr||c.br===sBr)&&(!sKind||sKind.indexOf(c.kind)>-1&&(sKind.indexOf(c.br)>-1)))||{big:'',br:'',kind:''}), uq=k=>[...new Set(S.stock.map(x=>cp(x)[k]).filter(Boolean))], bs=[...new Set(BIG.concat(uq('big')))], dl=(id,k)=>'<datalist id="'+id+'">'+uq(k).map(c=>'<option value="'+E(c)+'">').join('')+'</datalist>';
   dlg('<h3>'+(p.edit?'修改商品':'新增商品')+'</h3><label for="pM">型號</label><input id="pM" autocapitalize="characters" autocomplete="off" maxlength="40" value="'+E(p.model||'')+'"'+(p.edit?' disabled':'')+' placeholder="例：GN-L243SVN"><label for="pN">品名</label><input id="pN" maxlength="60" value="'+E(p.name||'')+'"><label for="pC">大類</label><select id="pC">'+bs.map(b=>'<option'+(b===(c0.big||'其他')?' selected':'')+'>'+E(b)+'</option>').join('')+'</select><div class="row"><div><label for="pBr">品牌</label><input id="pBr" list="pBrs" maxlength="12" value="'+E(c0.br)+'">'+dl('pBrs','br')+'</div><div><label for="pK">小類</label><input id="pK" list="pKs" maxlength="16" value="'+E(c0.kind)+'">'+dl('pKs','kind')+'</div></div><div class="row"><div><label for="pS">安全庫存</label><input id="pS" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe==null?0:p.safe)+'"></div></div>'+(p.edit?'':'<label for="pB">商品條碼</label><input id="pB" maxlength="40" autocomplete="off" value="'+E(p.code||'')+'">')+'<div class="msg" id="pMsg"></div>'+btns(['x','取消'],['ok',p.edit?'儲存':'新增','p']), (a,b)=>{
@@ -684,17 +718,39 @@ function count(md){
 
 /* ---------- 紀錄：一批一列，點開看序號、作廢 ---------- */
 let lOpen='';
+/* 年份、月份：預設最近有紀錄的月份。後端先給最近 150 列，不夠的月份再去讀 */
+let lY='', lM='', lAuto=true, lCache={}, lFor=null;
+function period(){
+  const ms=Object.keys(S.months||{}).sort().reverse(); if(lFor!==S){ lFor=S; lCache={}; }
+  $('lp').hidden=!ms.length; if(!ms.length) return {rows:S.log};
+  if(lAuto){ lY=ms[0].slice(0,4); lM=ms[0].slice(5); }
+  const op=(v,t,c)=>'<option value="'+v+'"'+(v===c?' selected':'')+'>'+t+'</option>', ys=[...new Set(ms.map(x=>x.slice(0,4)))];
+  if(lY&&ys.indexOf(lY)<0) lY=lM=''; if(lM&&ms.indexOf(lY+'-'+lM)<0) lM='';
+  $('ly').innerHTML=op('','全部年份',lY)+ys.map(y=>op(y,y+' 年',lY)).join('');
+  $('lm').innerHTML=op('','全部月份',lM)+(lY?ms.filter(x=>x.indexOf(lY)===0).map(x=>op(x.slice(5),Number(x.slice(5))+' 月',lM)).join(''):''); $('lm').disabled=!lY;
+  const ym=lY+(lM?'-'+lM:''), need=ms.reduce((n,x)=>n+(x.indexOf(ym)===0?S.months[x]:0),0), have=S.log.filter(x=>String(x.ym).indexOf(ym)===0);
+  if(have.length>=need) return {rows:have};
+  const c=lCache[ym]; if(c&&c.rows) return c;
+  if(c&&c.err) return c; if(!c){ const box=lCache; box[ym]={wait:true};
+    inv.get({a:'log',ym}).then(d=>{ if(!d.ok) throw new Error(d.msg); box[ym]={rows:d.log,cut:d.cut}; }).catch(()=>{ box[ym]={err:true}; }).then(()=>{ if(box===lCache) renderLog(); }); }
+  return {wait:true};
+}
+$('ly').addEventListener('change',()=>{ lAuto=false; lY=$('ly').value; lM=''; lOpen=''; renderLog(); });
+$('lm').addEventListener('change',()=>{ lAuto=false; lM=$('lm').value; lOpen=''; renderLog(); });
 function renderLog(){
+  const pd=period(); if(!pd.rows){ $('lList').innerHTML='<p class="emp">'+(pd.err?'讀不到這段時間的紀錄。<br><button class="btn sm" id="lRe" style="margin-top:8px">再讀一次</button>':'讀取中…')+'</p>'; return; }
   const q=$('lq').value.trim().toUpperCase(), g=[], by={};
-  S.log.forEach((x,i)=>{ const k=x.batch||'#'+i; if(!by[k]){ by[k]={k,batch:x.batch,x,rows:[]}; g.push(by[k]); } by[k].rows.push(x); });
+  pd.rows.forEach((x,i)=>{ const k=x.batch||'#'+i; if(!by[k]){ by[k]={k,batch:x.batch,x,rows:[]}; g.push(by[k]); } by[k].rows.push(x); });
   const lw=$('lw').value, ws=[...new Set([].concat(...g.map(b=>b.rows)).filter(x=>x.why).map(x=>TY(x.type)+'｜'+x.why.split('｜')[0]))], ho='<option value="">全部原因</option>'+ws.map(w=>'<option value="'+E(w)+'"'+(w===lw?' selected':'')+'>'+E(w.replace('｜','：'))+'</option>').join(''); if($('lw')._h!==ho){ $('lw').innerHTML=ho; $('lw')._h=ho; } $('lw').hidden=ws.length<2;
   const a=g.filter(b=>!$('lw').value||b.rows.some(x=>TY(x.type)+'｜'+String(x.why||'').split('｜')[0]===$('lw').value)).filter(b=>!q||b.rows.some(x=>(x.model+P(x.model).name+(P(x.model).cat||'')+x.serial+x.order+x.who+(x.note||'')+whyShow(x.why)+(x.to||'')).toUpperCase().indexOf(q)>-1));
-  $('lList').innerHTML=a.length?a.map(b=>{ const x=b.x, v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'', kk=r=>[r.why,r.to,r.order].join('\u0001'), gs=[...new Set(b.rows.map(kk))].map(k=>b.rows.filter(r=>kk(r)===k));
-    return '<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> 台':'')+'</span>').join('')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
-      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'沒有序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+[...new Set(b.rows.map(r=>r.note).filter(Boolean))].map(t=>'<div>備註：'+E(t)+'</div>').join('')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join(''):'<p class="emp">'+(q?'找不到符合的紀錄':loaded?'還沒有紀錄':'讀取中…')+'</p>';
+  if(!lM) a.sort((p,q)=>String(q.x.ym||'').localeCompare(String(p.x.ym||''))); let hd=''; const MAX=300;
+  $('lList').innerHTML=a.length?a.slice(0,MAX).map(b=>{ const x=b.x, mh=!lM&&x.ym&&x.ym!==hd?'<div class="mh">'+E(x.ym.slice(0,4)+' 年 '+Number(x.ym.slice(5))+' 月')+'</div>':'', v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'', kk=r=>[r.why,r.to,r.order].join('\u0001'), gs=[...new Set(b.rows.map(kk))].map(k=>b.rows.filter(r=>kk(r)===k));
+    if(mh) hd=x.ym;
+    return mh+'<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> 台':'')+'</span>').slice(0,open?999:6).join('')+(!open&&Object.keys(cc).length>6?'<small>…還有 '+(Object.keys(cc).length-6)+' 個型號</small>':'')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
+      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'沒有序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+[...new Set(b.rows.map(r=>r.note).filter(Boolean))].map(t=>'<div>備註：'+E(t)+'</div>').join('')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join('')+(a.length>MAX||pd.cut?'<p class="emp">紀錄很多，只列最近的 '+Math.min(a.length,MAX)+' 筆。請選月份或搜尋</p>':''):'<p class="emp">'+(q||$('lw').value?'這段時間找不到符合的紀錄'+(lY?'<br><button class="btn sm" id="lAll" style="margin-top:8px">找全部年份</button>':''):loaded?'還沒有紀錄':'讀取中…')+'</p>';
 }
 $('lq').addEventListener('input', renderLog); $('lw').addEventListener('change', renderLog);
-$('lList').addEventListener('click', e=>{ const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');
+$('lList').addEventListener('click', e=>{ if(e.target.id==='lAll'){ lAuto=false; lY=lM=''; return renderLog(); } if(e.target.id==='lRe'){ lCache={}; return renderLog(); } const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');
   if(v) return dlg('<h3>作廢這一筆？</h3><p>這一筆的所有商品會一起作廢，庫存回到之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
   if(b){ lOpen=lOpen===b.dataset.b?'':b.dataset.b; renderLog(); } });
 
