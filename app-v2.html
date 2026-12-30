@@ -227,6 +227,27 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
  .its .sr{min-height:42px}.its .sr .c{display:block;text-align:right;font:400 13px var(--fn);font-variant-numeric:tabular-nums;color:var(--mute)}.its .nm b{font-size:14px}.its .sr .av b{font-size:16px}
  .sh{margin-top:4px}
 }
+
+/* 閱讀層級（尚合雅 12/23 意見）：區塊分開、主次分明、對比夠、看得出可以按。字級 24／17／16／14／13 */
+#t-stock{--mute:#5F594F;--line:#DDD4C5}
+#sSum button{border:1px solid var(--line);box-shadow:none}#sSum button.on{background:var(--accent);border-color:var(--accent);color:#fff}#sSum button.on .n{color:#F2D9A8}#sSum button.on em,#sSum button.on small{color:#D9E1EF}#sSum .n{font-size:24px}#sSum small{font-size:13px}
+#t-stock .sh{font-size:17px;font-weight:700}#t-stock .sh span{font-size:13px}main .bc b{font-size:17px;font-weight:700}
+#t-stock .tgl,main .bc .tgl,main .bc select{border:1px solid #B9C4D8;color:var(--accent);background:var(--surface);font-size:14px;font-weight:500}#t-stock .tgl[aria-pressed=true]{background:var(--accent-soft)}
+#sList .grp{border-radius:14px;box-shadow:none;margin-bottom:12px}
+.cg b{font-size:16px;font-weight:500}.cg small{font-size:13px}.cg button{min-height:52px}.cg .q{font-size:19px;font-weight:700}
+.its .gl{background:var(--accent-soft);border-bottom:1px solid #CBD6E8;padding:9px 16px}.its .gl b{font-size:15px;font-weight:700;color:var(--accent)}.its .gl small,.its .gl .q,.its .gl .q em{font-size:13px;color:#47587A;font-weight:500}
+.its .kd b{font-size:16px;font-weight:500}.its .kd small{font-size:13px}.its .kd .q{font-size:19px;font-weight:700}.its .kd.on{background:var(--accent-soft);border-bottom:1px solid #CBD6E8}.its .kd.on b,.its .kd.on .q{color:var(--accent);font-weight:700}
+.its .sr{min-height:50px;padding:9px 16px}.its .nm b{font-size:16px;font-weight:500;line-height:1.35}.its .nm small{font-size:13px;margin-top:1px}.its .sr .av b{font-size:19px;font-weight:700}.q em,.its .sr .av em{font-size:13px}.kd.on~.sr{padding-left:16px}
+.its .sr.op{background:#fff;box-shadow:inset 4px 0 0 var(--accent)}.its .sr.op .nm b{font-weight:700;color:var(--accent)}.its .nm .hn{font-size:12px}
+.det{background:#fff;box-shadow:inset 4px 0 0 var(--accent);font-size:14px;color:var(--ink)}.det .row{margin:2px 0 8px}.det .btn{border-color:#B9C4D8;color:var(--accent);font-weight:600}.det .btn[data-d=in],.det .btn[data-d=out]{background:var(--accent);border-color:var(--accent);color:#fff}
+.kv{display:grid;grid-template-columns:68px minmax(0,1fr);gap:0 12px;padding:8px 0;border-top:1px solid var(--line);align-items:start}.kv.w{grid-template-columns:minmax(0,1fr);gap:4px}.kv>span{color:var(--mute);font-size:13px;line-height:1.6}.kv em{font-style:normal;color:var(--mute)}.kv p{margin:0;white-space:pre-line;overflow-wrap:anywhere}.kv .sn{margin:0 5px 5px 0;padding:1px 6px;font-size:13px;background:var(--bg)}.kv .btn.t{border:0;background:none;color:var(--accent);font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:3px;flex:none;margin:-9px 0 -9px 4px}
+.zr{color:var(--ink);font-size:14px}@media(max-width:899px){main .bc select{font-size:16px}}
+@media(min-width:900px){
+ .hd,.its .sr{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(82px,.62fr))}#sList .thd{position:sticky;top:0;z-index:2;margin-bottom:8px;border-radius:10px}.hd{font-size:13px;font-weight:600;color:var(--ink);background:var(--sunk);border-bottom:0}
+ .its .sr{min-height:44px;padding:7px 16px}.its .nm b{font-size:15px}.its .sr .c{font-size:14px;color:var(--ink)}.its .sr .av b{font-size:18px}#sRail .cg b{font-size:15px}#sRail .cg .q{font-size:16px}.ra{font-size:15px}
+ #sRail .on{background:var(--accent)!important;color:#fff;border-color:var(--accent)}#sRail .on b,#sRail .on .q,#sRail .on em{color:#fff}
+ .det .row{max-width:460px}
+}
 </style>
 </head>
 <body>
@@ -413,8 +434,8 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
   $('sRail').innerHTML=wide?'<button class="ra'+(sBig||q?'':' on')+'" data-n="home">全部種類</button>'+tiles(all,'big',cf,q?'':sBig,false):'';
   const draw=(nav,html)=>{ if($('sNav')._h!==nav){ $('sNav').innerHTML=nav; $('sNav')._h=nav; } $('sList').innerHTML=html; };
   /* 依小類分段；手機上型號超過 12 個就先收起來 */
-  const groups=list=>{ const ks=[...new Set(list.map(lab))], fold=!wide&&ks.length>1&&list.length>12; return box(ks.map(k=>{ const g=list.filter(x=>lab(x)===k), o=sKind===k, t='<b>'+E(k)+'</b><small>'+g.length+' 款</small><span class="q">'+sum(g,'on')+'<em>'+US(g)+'</em></span>';
-    return fold?'<button class="kd'+(o?' on':'')+'" data-kd="'+E(k)+'" aria-expanded="'+o+'">'+t+'</button>'+(o?g.map(x=>row(x)).join(''):''):'<div class="gl">'+t+'</div>'+g.map(x=>row(x)).join(''); }).join('')); };
+  const groups=list=>{ const tb=wide?'<div class="grp thd">'+HD+'</div>':'', fr=h=>'<div class="grp"><div class="its">'+h+'</div></div>', gb=h=>fold?h:fr(h), all1=h=>fold?fr(h):h, ks=[...new Set(list.map(lab))], fold=!wide&&ks.length>1&&list.length>12; return tb+all1(ks.map(k=>{ const g=list.filter(x=>lab(x)===k), o=sKind===k, t='<b>'+E(k)+'</b><small>'+g.length+' 款</small><span class="q">'+sum(g,'on')+'<em>'+US(g)+'</em></span>';
+    return gb(fold?'<button class="kd'+(o?' on':'')+'" data-kd="'+E(k)+'" aria-expanded="'+o+'">'+t+'</button>'+(o?g.map(x=>row(x)).join(''):''):'<div class="gl">'+t+'</div>'+g.map(x=>row(x)).join('')); }).join('')); };
   if(q){ cards(all); const l=all.filter(x=>hit(x,q)); return draw('<div class="bc"><b>找到 '+l.length+' 項</b><button data-n="clr">清除搜尋</button></div>', l.length?box(l.map(x=>row(x,1)).join('')):emp('找不到符合的商品')); }
   cards(base);
   const crumb=sBig&&!wide?'<div class="bc"><button data-n="home" class="bk" aria-label="回全部種類">‹</button><b>'+E(sBig)+'</b></div>':'', cats=sBig||wide?'':'<p class="sh">'+(sF==='low'?'到商品裡設定<span>先選種類</span>':'依種類看'+(RK[sF]?'':tg))+'</p>'+tiles(all,'big',cf,'',sF==='has'||sF==='slow')+(sF==='has'&&all.some(x=>x.on<=0)?(z=>z.length?'<button class="zr" data-n="all"><span>目前沒有庫存：'+E(z.join('、'))+'</span><u>顯示</u></button>':'')(bigs(all).filter(g=>!g.ps.some(FT.has)).map(g=>g.b)):'');
@@ -717,10 +738,12 @@ function shipResv(r){
 /* ---------- 商品：明細、新增、修改、盤點 ---------- */
 function detail(x){
   const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
-  return '<div class="det"><div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div><div style="margin-top:10px">'+(x.serials.length?'在庫序號 '+x.serials.length+' '+UN(x)+'：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+UN(x)+'沒有登記序號':''):(x.on?x.on+' '+UN(x)+'都沒有登記序號，只記數量。':'目前沒有庫存。'))+'</div>'
-    +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' '+UN(x)+'・'+lastT(x)+'</div><div style="margin-top:6px">安全庫存 '+(x.safe?x.safe+' '+UN(x):'還沒設定')+'　<button class="btn t" data-d="safe" data-m="'+E(x.model)+'">'+(x.safe?'修改':'設定')+'</button></div>'
-    +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' '+UN(x)+'').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
-    +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'+'</div>';
+  const u=UN(x), kv=(k,v,c)=>'<div class="kv'+(c||'')+'"><span>'+k+'</span><div>'+v+'</div></div>', T=(a,t)=>'<button class="btn t" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
+  return '<div class="det"><div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div>'
+    +kv('在庫序號'+(x.serials.length?' '+x.serials.length+' '+u:''),x.serials.length?x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+u+'沒有登記序號':''):(x.on?x.on+' '+u+'都沒有登記序號，只記數量。':'目前沒有庫存。'),x.serials.length?' w':'')
+    +kv('近 3 個月','出貨 '+(x.o90||0)+' '+u+'・'+lastT(x))+kv('安全庫存',(x.safe?x.safe+' '+u:'<em>還沒設定</em>')+T('safe',x.safe?'修改':'設定'))
+    +(rs.length?kv('已預訂',rs.map(r=>E(r.cust||r.id)+' '+r.qty+' '+u).join('、')):'')+(x.codes&&x.codes.length?kv('商品條碼','<span class="n">'+x.codes.map(E).join('、')+'</span>'):'')
+    +kv('備註',(x.note?'<p>'+E(x.note)+'</p>':'<em>還沒有備註</em>')+T('note',x.note?'修改備註':'新增備註'),' note')+'</div>';
 }
 $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const a=b.dataset.d, md=b.dataset.m;
   if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } addManual(a,md); }
