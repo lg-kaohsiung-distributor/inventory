@@ -742,11 +742,14 @@ function whyForm(m, md, k){
     l.errs=[]; keep(m); renderList(m); shut(); });
   draw(); $('cY').addEventListener('change',draw); if($('wA')) $('wA').addEventListener('change',draw);
 }
+/* 後端重新讀取要幾秒，先把剛存好的數量反映在畫面上，讀完再以後端為準 */
+function bump(rows, sg){ rows.forEach(r=>{ const x=S.stock.find(y=>y.model===r.model); if(!x) return; const q=Number(r.qty)||1; x.on+=sg*q; x.av+=sg*q; if(r.serial) x.serials=sg>0?x.serials.concat(r.serial):x.serials.filter(n=>n!==r.serial); x.low=x.safe>0&&x.av<x.safe; }); renderAll(); $('sUpd').textContent='更新中…'; }
 function submit(m, btn){
   const l=L[m]; if(busy) return; if(!l.rid) l.rid=newRid(); keep(m); camOff();
   send({a:'batch',type:l.kind,items:l.items.map(x=>hasWhy(m)?{model:x.model,serial:x.serial,qty:x.qty,why:whyOf(x),to:x.to,order:x.order,note:x.note}:{model:x.model,serial:x.serial,qty:x.qty}),rid:l.rid,order:hasWhy(m)?'':l.order,note:[l._ex&&'跟進貨單差異：'+l._ex,hasWhy(m)?'':l.note].filter(Boolean).join('；'),resv:l.resv}, btn).then(d=>{
     if(!d.ok){ l.rid=''; l.stuck=false; l.errs=d.errors||[{model:'',msg:d.msg}]; keep(m); renderList(m); shut(); toast(d.msg); return load(); }
-    L[m]=Object.assign(blank(m),{kind:l.kind}); last[m]=null; keep(m); renderList(m); shut(); say(m+'-msg','✔ '+d.msg+'，庫存已更新',1); toast('✔ '+d.msg,1); return load();
+    const done=l.items;
+    L[m]=Object.assign(blank(m),{kind:l.kind}); last[m]=null; keep(m); renderList(m); shut(); bump(done,m==='in'?1:-1); say(m+'-msg','✔ '+d.msg+'，庫存已更新',1); toast('✔ '+d.msg,1); return load();
   }).catch(err=>{ l.stuck=true; keep(m); shut(); renderList(m); toast('沒有收到回應，請按「再送一次」'); });
 }
 function shipResv(r){
@@ -865,7 +868,7 @@ function renderLog(){
 }
 $('lq').addEventListener('input', renderLog); $('lw').addEventListener('change', renderLog);
 $('lList').addEventListener('click', e=>{ if(e.target.id==='lAll'){ lAuto=false; lY=lM=''; return renderLog(); } if(e.target.id==='lRe'){ lCache={}; return renderLog(); } const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');
-  if(v) return dlg('<h3>作廢這一筆？</h3><p>這一筆的所有商品會一起作廢，庫存回到之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
+  if(v) return dlg('<h3>作廢這一筆？</h3><p>這一筆的所有商品會一起作廢，庫存回到之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); { const g=S.log.filter(x=>x.batch===v.dataset.void&&x.state!=='作廢'); g.forEach(x=>x.state='作廢'); bump(g.filter(x=>x.type==='進貨'||x.type==='退貨'),-1); bump(g.filter(x=>x.type==='銷貨'),1); renderLog(); } toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
   if(b){ lOpen=lOpen===b.dataset.b?'':b.dataset.b; renderLog(); } });
 
 /* 預訂 */
