@@ -1,6 +1,6 @@
 /* Excel（.xlsx）讀寫：只處理庫存範本需要的部分。解壓縮用 fflate */
 window.xl = (function () {
-  var COLS = [['型號', 'model', 24], ['品名', 'name', 30], ['大類', 'big', 12], ['品牌', 'br', 10], ['小類', 'kind', 16], ['商品條碼', 'code', 17], ['現有台數', 'qty', 10], ['序號', 'sn', 20], ['安全庫存', 'safe', 10], ['備註', 'note', 30]];
+  var COLS = [['型號', 'model', 24], ['品名', 'name', 30], ['大類', 'big', 12], ['品牌', 'br', 10], ['小類', 'kind', 16], ['商品條碼', 'code', 17], ['現有數量', 'qty', 10], ['序號', 'sn', 20], ['安全庫存', 'safe', 10], ['備註', 'note', 30]];
   function X(v) { return String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function L(i) { return String.fromCharCode(65 + i); }
   function cell(i, r, v, s) { return typeof v === 'number' ? '<c r="' + L(i) + r + '" s="' + s + '"><v>' + v + '</v></c>' : '<c r="' + L(i) + r + '" s="' + s + '" t="inlineStr"><is><t xml:space="preserve">' + X(v) + '</t></is></c>'; }
@@ -26,8 +26,8 @@ window.xl = (function () {
     return new Blob([fflate.zipSync(z)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
   }
   function build(rows, bigs) {
-    var help = [['欄位', '怎麼填'], ['型號', '必填，不能重複。已經有的型號會更新，沒有的會新增。'], ['品名', '新增時空白就用型號。'], ['大類', '可用：' + bigs.join('、')], ['品牌', '例：LG、國際牌、東元'], ['小類', '例：2026電視、冷氣、滾筒洗衣機'], ['商品條碼', '箱上的國際條碼；有好幾個用空白隔開。'], ['現有台數', '這個型號總共幾台，包含沒有序號的。填 0 表示沒有庫存。'], ['序號', '一台一個，用換行或空白隔開。有填就以這裡為準，少掉的序號會從庫存移除。'], ['安全庫存', '低於這個數量時提醒，不用就填 0。'], ['備註', '最多 500 字。'],
-      ['空白的格子', '不會改。'], ['檔案裡沒有的型號', '不會動，也不會刪除。'], ['範例', '型號 ABC-123｜大類 冰箱冷凍｜品牌 LG｜小類 冰箱｜現有台數 3｜序號 填 2 個，代表 3 台裡有 2 台登記序號']];
+    var help = [['欄位', '怎麼填'], ['型號', '必填，不能重複。已經有的型號會更新，沒有的會新增。'], ['品名', '新增時空白就用型號。'], ['大類', '可用：' + bigs.join('、')], ['品牌', '例：LG、國際牌、東元'], ['小類', '例：2026電視、冷氣、滾筒洗衣機'], ['商品條碼', '箱上的國際條碼；有好幾個用空白隔開。'], ['現有數量', '這個型號總共幾台（或幾個），包含沒有序號的。填 0 表示沒有庫存。'], ['序號', '一台一個，用換行或空白隔開。有填就以這裡為準，少掉的序號會從庫存移除。'], ['安全庫存', '低於這個數量時提醒，不用就填 0。'], ['備註', '最多 500 字。'],
+      ['空白的格子', '不會改。'], ['檔案裡沒有的型號', '不會動，也不會刪除。'], ['範例', '型號 ABC-123｜大類 冰箱冷凍｜品牌 LG｜小類 冰箱｜現有數量 3｜序號 填 2 個，代表 3 台裡有 2 台登記序號']];
     return book([{ name: '庫存', widths: COLS.map(function (c) { return c[2]; }), rows: [COLS.map(function (c) { return c[0]; })].concat(rows) }, { name: '填寫說明', widths: [18, 90], rows: help }]);
   }
   function save(name, blob) {
@@ -54,7 +54,7 @@ window.xl = (function () {
         var u = z[to[list[i].getAttributeNS(OD, 'id') || list[i].getAttribute('r:id')]]; if (!u) continue;
         var got = table(xml(u), ss); if (got) return got;
       }
-      throw new Error('找不到「型號」和「現有台數」欄位，請用下載的範本填寫');
+      throw new Error('找不到「型號」和「現有數量」欄位，請用下載的範本填寫');
     });
   }
   function table(d, ss) {
@@ -68,7 +68,7 @@ window.xl = (function () {
         v[k] = s.replace(/\r/g, '').trim();
       });
       if (!map) {
-        if (n > 10) return; var m = {}; Object.keys(v).forEach(function (i) { var c = COLS.filter(function (c) { return c[0] === v[i].replace(/[\s*＊]/g, ''); })[0]; if (c && m[c[1]] == null) m[c[1]] = i; });
+        if (n > 10) return; var m = {}; Object.keys(v).forEach(function (i) { var c = COLS.filter(function (c) { return c[0] === v[i].replace(/[\s*＊]/g, '').replace('現有台數', '現有數量'); })[0]; if (c && m[c[1]] == null) m[c[1]] = i; });
         if (m.model != null && m.qty != null) map = m; return;
       }
       var o = { n: n }, any = false; COLS.forEach(function (c) { o[c[1]] = map[c[1]] == null ? '' : v[map[c[1]]] || ''; if (o[c[1]]) any = true; });

@@ -76,7 +76,7 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 /* 庫存狀況 */
 .shd{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}.shd h2{margin:0;flex:1}.upd{font-size:12px;color:var(--mute)}
 .btn.sm{min-height:32px;padding:3px 12px;font-size:13px;font-weight:500}
-.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .sum button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;text-align:left;box-shadow:var(--shadow)}
 .sum button.on{border:2px solid var(--accent);padding:9px 11px}
 .sum b{display:block;font:600 24px/1.2 var(--fn)}.sum small{font-size:12px;color:var(--mute)}
@@ -149,7 +149,8 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .tgl{border:1px solid var(--line);background:var(--surface);border-radius:99px;font-size:12px;color:var(--mute);padding:5px 12px;margin-left:auto}.tgl[aria-pressed=true]{color:var(--accent);border-color:var(--accent);font-weight:600}
 .sum em,.sr .av em{font-style:normal;font-size:12px;font-weight:400;color:var(--mute);margin-left:2px}.sr .av small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;font-weight:400}.mo{width:100%;margin-top:8px}
 @media(max-width:359px){#sUpd,.cg small em{display:none}}
-@media(max-width:759px){.rk .its{grid-template-columns:minmax(0,1fr)!important}.sum button{min-height:0}.sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:759px){.rk .its{grid-template-columns:minmax(0,1fr)!important}}
+.sf~.msg{position:sticky;bottom:62px}.sf~.row{position:sticky;bottom:-22px;background:var(--surface);padding:10px 0 22px;margin-top:6px!important}.sf input{flex:0 0 76px;width:76px;text-align:center}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .sum{gap:6px;margin-bottom:10px}.sum button{padding:9px 10px;min-height:62px}.sum button.on{padding:8px 9px}.sum small{display:block;white-space:nowrap}.sum b{font-size:21px}.cg small em{font-style:normal;font-weight:500;color:var(--mute)}
 @media(min-width:760px){.sum{gap:10px}.sum button{padding:12px 16px}.sum button.on{padding:11px 15px}.sum b{font-size:26px}}
@@ -302,7 +303,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
 <script src="vendor/zxing-reader.js"></script>
 <script src="scan.js?v=1"></script>
 <script src="vendor/fflate.js"></script>
-<script src="xl.js?v=1"></script>
+<script src="xl.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id), E = inv.esc;
@@ -333,21 +334,22 @@ function opts(sel, keep){ const v=$(sel).value; $(sel).innerHTML=S.stock.map(s=>
 function renderAll(){
   opts('rModel',1); ['in','out'].forEach(m=>{ if(!$(m+'-list').contains(document.activeElement)) renderList(m); });
   /* 預訂單列表 */
-  $('rList').innerHTML = S.resvs.length ? S.resvs.map(r=>{ const s=S.stock.find(x=>x.model===r.model)||{}; return '<div class="li"><div style="flex:1"><b>'+E(r.id)+'</b>・'+E(r.cust)+'<br><small class="dim">'+E(s.name||r.model)+'・'+r.qty+' 台'+(r.order?'・'+E(r.order):'')+'・'+E(r.t)+'</small></div><button class="btn in" style="min-height:42px;flex:0 0 auto" data-ship="'+E(r.id)+'">出貨</button><button class="btn" style="min-height:42px;flex:0 0 auto" data-cancel="'+E(r.id)+'">取消</button></div>'; }).join('') : '<p class="dim" style="margin:0">目前沒有保留中的預訂單</p>';
+  $('rList').innerHTML = S.resvs.length ? S.resvs.map(r=>{ const s=S.stock.find(x=>x.model===r.model)||{}; return '<div class="li"><div style="flex:1"><b>'+E(r.id)+'</b>・'+E(r.cust)+'<br><small class="dim">'+E(s.name||r.model)+'・'+r.qty+' '+UN(s)+''+(r.order?'・'+E(r.order):'')+'・'+E(r.t)+'</small></div><button class="btn in" style="min-height:42px;flex:0 0 auto" data-ship="'+E(r.id)+'">出貨</button><button class="btn" style="min-height:42px;flex:0 0 auto" data-cancel="'+E(r.id)+'">取消</button></div>'; }).join('') : '<p class="dim" style="margin:0">目前沒有保留中的預訂單</p>';
   renderStock();
   /* 紀錄 */
   const t=S.today||{};
-  $('kp').innerHTML=[['進貨','var(--ok)'],['銷貨','var(--bad)'],['預訂','var(--warn)'],['退貨','var(--ok)']].map((k,i)=>'<div'+(i>1?' class="adv"':'')+'><b class="n" style="color:'+k[1]+'">'+(t[k[0]]||0)+'</b><small>今天'+TY(k[0])+'（台）</small></div>').join('');
+  $('kp').innerHTML=[['進貨','var(--ok)'],['銷貨','var(--bad)'],['預訂','var(--warn)'],['退貨','var(--ok)']].map((k,i)=>'<div'+(i>1?' class="adv"':'')+'><b class="n" style="color:'+k[1]+'">'+(t[k[0]]||0)+'</b><small>今天'+TY(k[0])+'（件）</small></div>').join('');
   renderLog();
 }
 $('sq').addEventListener('input', renderStock);
 /* 庫存狀況 */
 let sBig='', sBr='', sKind='', sF='has', sAll=false, sOpen='';
-/* 上方四格概況，也是篩選：全部／有庫存／只剩 1 台／沒有庫存 */
-/* 總覽：hot 近 90 天有出貨；need 有出貨但現有不夠再賣一個月；slow 有庫存但超過 180 天沒有進出 */
+/* 單位：配件算「個」，其他算「台」，混在一起算「件」 */
+const UN=x=>x&&x.cat&&cp(x).big==='配件耗材'?'個':'台', UM=md=>UN(P(md)), US=a=>{ const u=[...new Set(a.map(UN))]; return u.length>1?'件':u[0]||'台'; }, UL=m=>US(L[m].items.map(x=>P(x.model)));
+/* 總覽：low 低於安全庫存；slow 有庫存但超過 180 天沒有進出 */
 const DAY=n=>{ const d=new Date(Date.now()-n*864e5+288e5); return d.getUTCFullYear()*1e4+(d.getUTCMonth()+1)*100+d.getUTCDate(); };
-const FT={all:()=>true,has:x=>x.on>0,hot:x=>x.o90>0,need:x=>x.o90>0&&x.on*3<x.o90,slow:x=>x.on>0&&(x.last||0)<DAY(180)};
-const RK={hot:['近 3 個月出貨','出貨多的排前面',(a,b)=>b.o90-a.o90||a.on-b.on],need:['可能要補貨','近 3 個月有出貨，現有不夠再賣一個月',(a,b)=>b.o90-a.o90||a.on-b.on],slow:['放超過半年','有庫存，但半年以上沒有進貨也沒有出貨',(a,b)=>b.on-a.on||(a.last||0)-(b.last||0)]};
+const FT={all:()=>true,has:x=>x.on>0,low:x=>x.safe>0&&x.on<x.safe,slow:x=>x.on>0&&(x.last||0)<DAY(180)};
+const RK={low:['低於安全庫存','少最多的排前面',(a,b)=>(a.on-a.safe)-(b.on-b.safe)],slow:['閒置過久','有庫存，半年以上沒有進出',(a,b)=>b.on-a.on||(a.last||0)-(b.last||0)]};
 const lastT=x=>x.last?'上次進出 '+String(x.last).replace(/(\d{4})(\d\d)(\d\d)/,'$1/$2/$3'):'庫存表裡沒有進出紀錄';
 /* 大類只是入口，順序照客戶庫存表；品類用庫存表原名 */
 const ICON={'除濕機':'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
@@ -365,11 +367,11 @@ const BIG=Object.keys(ICON).concat('其他');
 const icon=b=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICON[b]||'<path d="M3 8l9-5 9 5v9l-9 5-9-5zM3 8l9 5 9-5M12 13v9"/>')+'</svg>';
 const sumOf=(a,k)=>a.reduce((n,x)=>n+(Number(x[k])||0),0);
 function bigs(ps){ const g={}; ps.forEach(x=>{ const b=cp(x).big; (g[b]=g[b]||[]).push(x); }); const o=b=>{ const i=BIG.indexOf(b); return i<0?BIG.length-1.5:i; }; return Object.keys(g).sort((a,b)=>o(a)-o(b)).map(b=>({b,ps:g[b]})); }
-const tiles=(ps,at,f)=>'<div class="cg">'+bigs(ps).map(g=>{ const m=f?g.ps.filter(f):g.ps, n=sumOf(m,'on'), k=m.length, t=!f?n:f===FT.hot?(k?sumOf(m,'o90')+' 台<em>・'+k+' 款</em>':'0'):n?n+' 台<em>・'+k+' 款</em>':k?k+' 款':'0'; return '<button data-'+at+'="'+E(g.b)+'"'+((f?k:n)?'':' class="o"')+' aria-label="'+E(g.b)+'，'+k+' 款，'+n+' 台"><i>'+icon(g.b)+'</i><b>'+E(g.b.length>5?g.b.slice(0,5)+'…':g.b)+'</b><small>'+t+'</small></button>'; }).join('')+'</div>';
+const tiles=(ps,at,f)=>'<div class="cg">'+bigs(ps).map(g=>{ const m=f?g.ps.filter(f):g.ps, n=sumOf(m,'on'), k=m.length, t=!f?n:n?n+' '+US(m)+'<em>・'+k+' 款</em>':k?k+' 款':'0'; return '<button data-'+at+'="'+E(g.b)+'"'+((f?k:n)?'':' class="o"')+' aria-label="'+E(g.b)+'，'+k+' 款，'+n+' '+US(m)+'"><i>'+icon(g.b)+'</i><b>'+E(g.b.length>5?g.b.slice(0,5)+'…':g.b)+'</b><small>'+t+'</small></button>'; }).join('')+'</div>';
 const hit=(x,q)=>(x.model+' '+x.name+' '+(x.cat||'')+' '+(x.codes||[]).join(' ')+' '+x.serials.join(' ')+' '+(x.note||'')).toUpperCase().indexOf(q)>-1;
 function renderStock(){
   const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock, sum=sumOf;
-const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f="'+k+'" class="'+(sF===k?'on':'')+'" aria-pressed="'+(sF===k)+'"><b class="n">'+v+'</b><small>'+t+'</small></button>'; const g=k=>ps.filter(FT[k]), u=(v,t)=>v+'<em>'+t+'</em>', on=sum(ps,'on'), sl=sum(g('slow'),'on'); $('sSum').innerHTML=c('has',u(on,'台'),'現有庫存・'+n('has')+' 款')+c('hot',u(sum(g('hot'),'o90'),'台'),'近 3 個月出貨・'+n('hot')+' 款')+c('need',u(n('need'),'款'),'可能要補貨')+c('slow',u(sl,'台'),'放超過半年・'+(on?'占 '+Math.round(sl/on*100)+'%':'0 款')); };
+const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f="'+k+'" class="'+(sF===k?'on':'')+'" aria-pressed="'+(sF===k)+'"><b class="n">'+v+'</b><small>'+t+'</small></button>'; const g=k=>ps.filter(FT[k]), u=(v,t)=>v+'<em>'+t+'</em>', on=sum(ps,'on'), sl=sum(g('slow'),'on'), set=ps.some(x=>x.safe>0); $('sSum').innerHTML=c('has',u(on,US(g('has'))),'總數<br>'+n('has')+' 款')+c('low',u(n('low'),'款'),'低於安全庫存<br>'+(set?'已設定 '+ps.filter(x=>x.safe>0).length+' 款':'還沒設定'))+c('slow',u(sl,US(g('slow'))),'閒置過久<br>'+(on?'占總數 '+Math.round(sl/on*100)+'%':'0 款')); };
   if(!all.length){ $('sNav').innerHTML=''; $('sList').innerHTML='<div class="grp"><p class="emp">'+(loaded?'還沒有商品資料':'讀取中…')+'</p></div>'; return; }
   /* 一層層點：大類 →（品類超過 12 個時先選品牌）→ 庫存表品類 → 型號。6 個型號以內就直接列出，不多一層；搜尋隨時找全部（含 0 台） */
   const kd=x=>cp(x).kind||cp(x).big, lab=x=>{ const k=kd(x), b=cp(x).br; return !b||k.indexOf(b)===0?k:b+' '+k; };
@@ -378,7 +380,7 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
     return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+(open?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+(x.name.toUpperCase().indexOf(x.model)===0?'':'<small>'+E(x.model)+'</small>')+(tag?'<small>'+E(lab(x))+'</small>':'')+(x.note?'<small class="hn">有備註</small>':'')+(MORE?'<small>現有 '+x.on+(rv?'・已預訂 '+x.rs:'')+'・安全 '+x.safe+'</small>':'')+'</span>'
      +'<span class="av"><b>'+x.av+'</b></span></button>'+(open?detail(x):''); };
   /* 排行：先列 8 個，其他按了才展開 */
-  const rank=ps=>{ const r=RK[sF], l=ps.filter(FT[sF]).sort(r[2]), s=sAll?l:l.slice(0,8); return '<p class="sh">'+r[0]+' '+l.length+' 款<span>'+r[1]+'</span></p>'+(l.length?box(s.map(x=>{ const o=sOpen===x.model; return '<button class="sr'+(o?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+o+'"><span class="nm"><b>'+E(x.name)+'</b><small>'+E(lab(x))+'・'+(sF==='slow'?lastT(x):'現有 '+x.on+' 台')+'</small></span><span class="av"><b>'+(sF==='slow'?x.on:x.o90)+'<em>台</em></b>'+(sF==='slow'?'':'<small>近 3 個月出</small>')+'</span></button>'+(o?detail(x):''); }).join(''))+(l.length>8?'<button class="btn mo" data-more>'+(sAll?'只看前 8 款':'看全部 '+l.length+' 款')+'</button>':''):emp('目前沒有')); };
+  const rank=ps=>{ const r=RK[sF], l=ps.filter(FT[sF]).sort(r[2]), s=sAll?l:l.slice(0,8); return '<p class="sh">'+r[0]+' '+l.length+' 款<span>'+(sF==='low'?'<button class="tgl" data-safe>設定安全庫存</button>':r[1])+'</span></p>'+(l.length?box(s.map(x=>{ const o=sOpen===x.model; return '<button class="sr'+(o?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+o+'"><span class="nm"><b>'+E(x.name)+'</b><small>'+E(lab(x))+'・'+(sF==='slow'?lastT(x):'安全庫存 '+x.safe+' '+UN(x))+'</small></span><span class="av"><b>'+x.on+'<em>'+UN(x)+'</em></b></span></button>'+(o?detail(x):''); }).join(''))+(l.length>8?'<button class="btn mo" data-more>'+(sAll?'只看前 8 款':'看全部 '+l.length+' 款')+'</button>':''):emp(sF==='low'&&!ps.some(x=>x.safe>0)?'還沒有設定安全庫存。<br>設定後，低於數量的會自動列在這裡。':'目前沒有')); };
   const tg=n=>'<button class="tgl" data-n="all" aria-pressed="'+(sF==='all')+'">'+(sF==='all'?'✓ ':'')+'含沒庫存的</button>';
   const box=h=>'<div class="grp"><div class="its">'+h+'</div></div>', emp=t=>'<div class="grp"><p class="emp">'+t+'</p></div>';
   $('sList').classList.remove('rk');
@@ -396,7 +398,7 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
   const nav='<div class="bc">'+cr.map((c,i)=>i===last?'<b>'+E(c[1])+'</b>':'<button data-n="'+c[0]+'">'+E(c[1])+'</button><i>›</i>').join('')+(some&&pool.some(x=>x.on<=0)?tg():'')+'</div>'
     +(some?'':'<div class="bs"><span>目前沒有庫存，列出全部型號</span></div>'); cards(pool);
   const f=by==='br'?brd:lab;
-  draw(nav, box(by?(by==='br'?bs:ks).map(k=>{ const g=list.filter(x=>f(x)===k); return '<button class="sr kd" data-'+by+'="'+E(k)+'"><span class="nm"><b>'+E(k)+'</b><small>'+g.length+' 個型號</small></span><span class="av"><b>'+sum(g,'on')+'<em>台</em></b></span><i>›</i></button>'; }).join(''):list.map(x=>row(x,!sKind&&ks.length>1)).join('')));
+  draw(nav, box(by?(by==='br'?bs:ks).map(k=>{ const g=list.filter(x=>f(x)===k); return '<button class="sr kd" data-'+by+'="'+E(k)+'"><span class="nm"><b>'+E(k)+'</b><small>'+g.length+' 個型號</small></span><span class="av"><b>'+sum(g,'on')+'<em>'+US(g)+'</em></b></span><i>›</i></button>'; }).join(''):list.map(x=>row(x,!sKind&&ks.length>1)).join('')));
 }
 /* 每進一層記一筆，手機的返回鍵會回上一層 */
 function drill(b,r,k){ sAll=false; sBig=b; sBr=r||''; sKind=k||''; sOpen=''; history.pushState({b,r:sBr,k:sKind},''); renderStock(); toTop(); }
@@ -405,7 +407,7 @@ addEventListener('popstate',e=>{ const t=e.state||{}; sBig=t.b||''; sBr=t.r||'';
 $('sSum').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; sF=b.dataset.f; sAll=false; sOpen=''; $('sq').value=''; renderStock(); });
 $('sNav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(d.big!=null) drill(d.big); if(d.n==='all'){ sF=sF==='all'?'has':'all'; sOpen=''; renderStock(); } if(d.n==='home') drill(''); if(d.n==='big') drill(sBig); if(d.n==='br') drill(sBig,sBr); if(d.n==='clr'){ $('sq').value=''; sOpen=''; renderStock(); } });
-$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g) return drill(g.dataset.big); if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); });
+$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g) return drill(g.dataset.big); if(e.target.closest('[data-safe]')) return safeForm(sBig?S.stock.filter(x=>cp(x).big===sBig):S.stock); if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); });
 $('sRe').onclick=()=>{ $('sUpd').textContent='更新中…'; load(); };
 
 /* 測試密碼 */
@@ -428,7 +430,7 @@ const OPEN='app-v2.html?openExternalBrowser=1';
 const HELP={
  start:'<h3>怎麼試用</h3><p>這裡是測試環境，商品和數量照 12/15 的庫存表放進來，跟你們原本的試算表不相連，可以放心按，按錯可以作廢。表上備註的序號也放進來了，店裡現有的貨可以直接掃來試「出貨」；再掃去進貨會提醒已經在庫。</p><ol><li><b>進貨</b>：按「進貨點收」→「開相機掃碼」，對著箱子上的貼紙。型號和序號都讀到就自動加入一台，接著掃下一台，最後按「確認入庫」。</li><li><b>看庫存</b>：回到「庫存」，數字會跟著增加；點商品可以看到剛才的序號。</li><li><b>出貨</b>：按「出貨」，掃同一個序號，按「確認出貨」。</li><li><b>查紀錄</b>：「紀錄」裡看得到誰、什麼時候、哪幾台；按錯就在這裡作廢，庫存會還原。</li></ol><p class="dim" style="font-size:13px">手邊沒有商品時，可以直接用打字、選商品的方式試。</p>',
  in:'<h3>進貨點收</h3><ol><li>鏡頭對著貼紙，讓「商品條碼」和「製造號碼（S/N）」兩個條碼一起入鏡，距離約 15 到 25 公分。</li><li>兩個都讀到會嗶一聲並自動加入；只讀到一個時，畫面會告訴你還缺什麼。</li><li>同一台重複掃不會多算。</li><li>按「確認入庫」之前，庫存都不會變。</li></ol><p class="dim" style="font-size:13px">沒看過的商品條碼，第一次要選是哪個商品，之後就會記住。沒掃完離開也沒關係，清單會留在這支手機上。</p>',
- out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有台數時會擋下來。</li></ol><p class="dim" style="font-size:13px">每個家電下面都有自己的原因，先預設「出給客人」；不一樣的點「改原因」（回門市、退給供應商、同業往來、移倉），少見的情況選「其他」寫備註。按確認之前，庫存都不會變。</p>'
+ out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有庫存時會擋下來。</li></ol><p class="dim" style="font-size:13px">每個家電下面都有自己的原因，先預設「出給客人」；不一樣的點「改原因」（回門市、退給供應商、同業往來、移倉），少見的情況選「其他」寫備註。按確認之前，庫存都不會變。</p>'
 };
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-help]'); if(b) dlg((/ Line\//i.test(navigator.userAgent)?'<p class="later-note">你正在 LINE 裡開網頁，相機可能打不開。<a href="'+OPEN+'">改用手機瀏覽器開啟</a></p>':'')+HELP[b.dataset.help]+btns(['x','知道了','p'])); });
 
@@ -502,20 +504,20 @@ function commit(m, noSerial){
   if(!er&&lo){ const x=l.items[l.items.length-1]; ['big','sub','to','order','note'].forEach(k=>x[k]=lo[k]); if(--lo.qty<1) l.items=l.items.filter(y=>y!==lo); keep(m); }
   const more=!w.fill||l.items.some(x=>x.model===w.model&&!x.serial);
   W[m]=w.pin&&more?{model:w.model,pin:true,fill:w.fill,t:Date.now()}:null; last[m]={model:w.model,t:Date.now()}; scanKit.beep(!er);
-  flash(m, er?er+'：'+(w.serial||''):lo?'✔ 已補上序號 '+w.serial:'✔ 已加入第 '+total(m)+' 台　'+P(w.model).name, er?'b':'g'); renderWork(m); renderList(m);
+  flash(m, er?er+'：'+(w.serial||''):lo?'✔ 已補上序號 '+w.serial:'✔ 已加入第 '+total(m)+' '+UL(m)+'　'+P(w.model).name, er?'b':'g'); renderWork(m); renderList(m);
 }
 /* 選好商品，接著等序號 */
 function waitSn(m, md, fill){ W[m]={model:md,pin:true,fill:!!fill,t:Date.now()}; say(m+'-msg',''); renderWork(m); $(m+'-wk').scrollIntoView({block:'nearest'}); if(!matchMedia('(pointer:coarse)').matches) $(m+'-code').focus({preventScroll:true}); }
 /* 機身真的沒有序號，才只填台數 */
-function noSn(m){ const w=W[m], md=w.model; dlg('<h3>'+E(P(md).name)+'</h3><p class="dim" style="font-size:13px;margin:0">沒有序號的只會記台數，之後出貨也掃不到是哪一台。</p><label for="nQ">沒有序號的有幾台</label><input id="nQ" type="number" inputmode="numeric" min="1" max="999" value="1"><div class="msg" id="nM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
-  if(a!=='ok') return; const q=Number($('nQ').value); if(!(q>=1&&q<=999&&Math.floor(q)===q)) return say('nM','台數要是 1 到 999 的整數',0);
-  add(m,md,'',q); W[m]=null; last[m]={model:md,t:Date.now()}; flash(m,'✔ 已加入 '+q+' 台　'+P(md).name,'g'); renderWork(m); renderList(m); shut(); }); }
+function noSn(m){ const w=W[m], md=w.model; dlg('<h3>'+E(P(md).name)+'</h3><p class="dim" style="font-size:13px;margin:0">'+(UM(md)==='個'?'配件通常沒有序號，直接填數量。':'沒有序號的只會記數量，之後出貨也掃不到是哪一台。')+'</p><label for="nQ">'+(UM(md)==='個'?'數量（個）':'沒有序號的有幾台')+'</label><input id="nQ" type="number" inputmode="numeric" min="1" max="999" value="1"><div class="msg" id="nM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+  if(a!=='ok') return; const q=Number($('nQ').value); if(!(q>=1&&q<=999&&Math.floor(q)===q)) return say('nM','數量要是 1 到 999 的整數',0);
+  add(m,md,'',q); W[m]=null; last[m]={model:md,t:Date.now()}; flash(m,'✔ 已加入 '+q+' '+UM(md)+'　'+P(md).name,'g'); renderWork(m); renderList(m); shut(); }); }
 function renderWork(m){
   const w=W[m], el=$(m+'-wk'); $(m+'-code').placeholder=w&&w.model?'輸入這台的序號（S/N）':'或輸入條碼、序號、型號'; if(!w){ el.innerHTML=''; return; }
   const B=(a,t,c)=>'<button class="btn '+(c||'')+'" data-w="'+a+'">'+E(t)+'</button>', lastM=L[m].items.length?L[m].items[L[m].items.length-1].model:'';
   let h;
   if(w.model){ const n=countOf(m,w.model), left=w.fill?(L[m].items.find(x=>x.model===w.model&&!x.serial)||{qty:0}).qty:0;
-    h='<b>'+E(P(w.model).name)+'</b><small>'+E(sub(P(w.model)))+'</small><small style="display:block">'+(w.fill?'還有 '+left+' 台沒有序號。請掃或輸入序號（S/N）':n&&w.pin?'已加入 '+n+' 台。還有的話，接著掃或輸入下一台的序號':'請掃或輸入這台的序號（S/N）')+'</small><div class="row">'+(w.fill?B('no','先這樣'):B('nosn',m==='out'?'從在庫挑選':'沒有序號')+(w.pin&&n?B('no','這款好了','p'):B('no','取消'))); }
+    h='<b>'+E(P(w.model).name)+'</b><small>'+E(sub(P(w.model)))+'</small><small style="display:block">'+(w.fill?'還有 '+left+' '+UM(w.model)+'沒有序號。請掃或輸入序號（S/N）':n&&w.pin?'已加入 '+n+' '+UM(w.model)+'。還有的話，接著掃或輸入下一台的序號':'請掃或輸入這台的序號（S/N）')+'</small><div class="row">'+(w.fill?B('no','先這樣'):B('nosn',m==='out'?'從在庫挑選':'沒有序號')+(w.pin&&n?B('no','這款好了','p'):B('no','取消'))); }
   else if(w.ean||w.newModel) h='<b class="n">'+E(w.ean||w.newModel)+'</b><small>第一次看到這個'+(w.ean?'條碼':'型號')+'，請選是哪個商品，之後會記住。'+(w.serial?'（序號 '+E(w.serial)+'）':'')+'</small><div class="row">'+B('bind','選現有商品','p')+B('newp','新增商品')+B('no','取消');
   else h='<b class="n">'+E(w.serial)+'</b><small>還不知道是哪個型號。請再掃商品條碼，或直接選。</small><div class="row">'+(lastM?B('same','同上一台 '+lastM.split('.')[0]):'')+B('pick','選型號','p')+B('no','取消');
   el.innerHTML='<div class="wk">'+h+'</div></div>';
@@ -562,25 +564,25 @@ document.addEventListener('visibilitychange', ()=>{ if(document.hidden) camOff()
 function problems(m, md){
   const p=P(md), n=countOf(m,md), l=L[m]; if(m==='in'){ const d=l.items.find(x=>x.model===md&&x.serial&&p.serials.some(s=>scanKit.sameSerial(s,x.serial))); return d?'序號 '+d.serial+' 已經在庫':''; }
   const rv=l.resv&&(S.resvs.find(r=>r.id===l.resv&&r.model===md)||{}).qty||0, av=p.av+rv, loose=l.items.filter(x=>x.model===md&&!(x.serial&&p.serials.some(s=>scanKit.sameSerial(s,x.serial)))).reduce((a,x)=>a+x.qty,0), free=Math.max(0,p.on-p.serials.length);
-  if(n>p.on) return '現有只有 '+p.on+' 台'; if(n>av) return '可賣只有 '+av+' 台，另外 '+(p.on-av)+' 台已被預訂';
-  if(loose>free) return free?'沒登記序號的只有 '+free+' 台，其他請選序號':'在庫的都有登記序號，請選序號'; return '';
+  if(n>p.on) return '現有只有 '+p.on+' '+UN(p)+''; if(n>av) return '可賣只有 '+av+' '+UN(p)+'，另外 '+(p.on-av)+' '+UN(p)+'已被預訂';
+  if(loose>free) return free?'沒登記序號的只有 '+free+' '+UN(p)+'，其他請選序號':'在庫的都有登記序號，請選序號'; return '';
 }
-function diffTag(m, md){ const e=L[m].exp[md]; if(e==null) return ''; const d=countOf(m,md)-e; return d===0?'<span class="tg g">數量相符</span>':d<0?'<span class="tg b">少 '+(-d)+' 台</span>':'<span class="tg w">多 '+d+' 台</span>'; }
+function diffTag(m, md){ const e=L[m].exp[md]; if(e==null) return ''; const d=countOf(m,md)-e; return d===0?'<span class="tg g">數量相符</span>':d<0?'<span class="tg b">少 '+(-d)+' '+UM(md)+'</span>':'<span class="tg w">多 '+d+' '+UM(md)+'</span>'; }
 function renderList(m){
   const l=L[m], el=$(m+'-list'), n=total(m), mods=[]; l.items.forEach(x=>{ if(mods.indexOf(x.model)<0) mods.push(x.model); }); if(l.cmp) Object.keys(l.exp).forEach(x=>{ if(mods.indexOf(x)<0) mods.push(x); });
   if(m==='in') document.querySelectorAll('#inKind button').forEach(b=>b.classList.toggle('on',b.dataset.k===l.kind));
-  let h='<div class="lh"><b>這次清單　'+n+' 台</b>'+(m==='in'&&l.kind==='進貨'?'<button class="btn t adv" data-l="cmp">'+(l.cmp?'不核對':'核對進貨單')+'</button>':'')+(n||mods.length?'<button class="btn t" data-l="clr">清空</button>':'')+'</div>';
+  let h='<div class="lh"><b>這次清單　'+n+' '+UL(m)+'</b>'+(m==='in'&&l.kind==='進貨'?'<button class="btn t adv" data-l="cmp">'+(l.cmp?'不核對':'核對進貨單')+'</button>':'')+(n||mods.length?'<button class="btn t" data-l="clr">清空</button>':'')+'</div>';
   if(l.resv) h+='<p class="later-note">對應預訂單 '+E(l.resv)+'</p>';
   if(!mods.length) h+='<p class="emp">'+(m==='in'?(l.cmp?'先選進貨單上的商品、填應到數量，再開始掃':'還沒有商品。開相機掃，或按下面選商品'):'還沒有商品。掃要出貨的序號，或按下面選商品')+'</p>';
   mods.forEach(md=>{ const ks=[...new Set(l.items.filter(x=>x.model===md).map(rk))]; (ks.length?ks:['']).forEach((k,i,all)=>{ const p=P(md), it=l.items.filter(x=>x.model===md&&rk(x)===k), sn=it.filter(x=>x.serial), lo=it.find(x=>!x.serial), er=i===all.length-1&&((loaded&&problems(m,md))||(l.errs.find(x=>x.model===md)||{}).msg);
-    h+='<div class="it"><div class="a"><div><b>'+E(p.name)+'</b><small>'+E(sub(p))+'</small></div><span class="q">'+it.reduce((n,x)=>n+x.qty,0)+' 台</span></div>';
+    h+='<div class="it"><div class="a"><div><b>'+E(p.name)+'</b><small>'+E(sub(p))+'</small></div><span class="q">'+it.reduce((n,x)=>n+x.qty,0)+' '+UN(p)+'</span></div>';
     if(l.cmp&&!i) h+='<div class="x">應到 <input class="ex" type="number" inputmode="numeric" min="0" max="999" data-exp="'+E(md)+'" aria-label="應到數量" value="'+(l.exp[md]==null?'':l.exp[md])+'"> '+diffTag(m,md)+'</div>';
     if(sn.length) h+='<div class="x">'+sn.map(x=>'<span class="sn2">'+E(x.serial)+'<button data-l="del" data-m="'+E(md)+'" data-s="'+E(x.serial)+'" aria-label="移除 '+E(x.serial)+'">×</button></span>').join('')+'</div>';
     if(lo) h+='<div class="x">沒有序號 <span class="st"><button data-l="dec" data-m="'+E(md)+'" data-r="'+E(k)+'" aria-label="減一">−</button><span>'+lo.qty+'</span><button data-l="inc" data-m="'+E(md)+'" data-r="'+E(k)+'" aria-label="加一">＋</button></span>'+(l.stuck?'':'<button class="btn t" data-l="fill" data-m="'+E(md)+'">補序號</button>')+'</div>';
     if(it.length&&hasWhy(m)) h+='<button class="wr" data-l="why" data-m="'+E(md)+'" data-r="'+E(k)+'"><span>'+whyLine(it[0])+'</span><u>改原因</u></button>';
     h+=(er?'<div class="er">'+E(er)+'</div>':'')+'</div>'; }); });
   const ge=l.errs.find(x=>!x.model); if(ge) h+='<div class="er">'+E(ge.msg)+'</div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' 台')+'</button>':'')+'</div>';
+  h+='<div class="row" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' '+UL(m)+'')+'</button>':'')+'</div>';
   if(l.stuck) h+='<p class="er">剛才沒有收到回應，不確定有沒有記到。按「再送一次」就好，不會重複計算。</p>';
   el.innerHTML=h;
 }
@@ -595,7 +597,7 @@ function listClick(m,e){
   else if(a==='del') l.items=l.items.filter(x=>!(x.model===md&&x.serial===b.dataset.s));
   else if(a==='inc'||a==='dec'){ const x=l.items.find(x=>x.model===md&&!x.serial&&rk(x)===b.dataset.r); if(x){ x.qty=Math.min(999,x.qty+(a==='inc'?1:-1)); if(x.qty<1) l.items=l.items.filter(y=>y!==x); } }
   else if(a==='pick') return pick(l.cmp&&m==='in'?'進貨單上的商品':'選商品', md=>addManual(m,md), m);
-  else if(a==='clr') return dlg('<h3>清空這次清單？</h3><p>清單上的 '+total(m)+' 台會拿掉，庫存不會變。</p>'+btns(['x','先不要'],['ok','清空','out']), ()=>{ L[m]=Object.assign(blank(m),{kind:l.kind}); W[m]=null; last[m]=null; keep(m); renderWork(m); renderList(m); say(m+'-msg',''); shut(); });
+  else if(a==='clr') return dlg('<h3>清空這次清單？</h3><p>清單上的 '+total(m)+' '+UL(m)+'會拿掉，庫存不會變。</p>'+btns(['x','先不要'],['ok','清空','out']), ()=>{ L[m]=Object.assign(blank(m),{kind:l.kind}); W[m]=null; last[m]=null; keep(m); renderWork(m); renderList(m); say(m+'-msg',''); shut(); });
   l.errs=[]; keep(m); renderList(m);
 }
 
@@ -604,16 +606,16 @@ function pick(title, cb, m){
   const src=S.stock.filter(p=>m!=='out'||p.on>0); let big='';
   const row=()=>{ const q=$('pkq').value.trim().toUpperCase(); if(!q&&!big){ $('pk').className=''; $('pk').innerHTML=src.length?tiles(src,'pb'):'<p class="emp">目前沒有庫存</p>'; return; }
     const a=(q?S.stock.filter(p=>hit(p,q)):src.filter(p=>cp(p).big===big)); $('pk').className='pk';
-    $('pk').innerHTML=(q?'':'<button data-pb=""><b style="color:var(--accent)">‹ 全部分類</b>　'+E(big)+'</button>')+(a.length?a.map(p=>'<button data-a="'+E(p.model)+'">'+E(p.name)+'<small>'+E(sub(p))+'・現有 '+p.on+' 台</small></button>').join(''):'<p class="emp">找不到符合的商品</p>'); };
+    $('pk').innerHTML=(q?'':'<button data-pb=""><b style="color:var(--accent)">‹ 全部分類</b>　'+E(big)+'</button>')+(a.length?a.map(p=>'<button data-a="'+E(p.model)+'">'+E(p.name)+'<small>'+E(sub(p))+'・現有 '+p.on+' '+UN(p)+'</small></button>').join(''):'<p class="emp">找不到符合的商品</p>'); };
   dlg('<h3>'+E(title)+'</h3><input id="pkq" type="search" placeholder="搜尋型號，或先選分類" style="margin-bottom:10px"><div id="pk"></div>'+btns(['x','取消'],['+new','＋ 新增商品']), (a,b)=>a==='+new'?prodForm({},md=>cb(md,b)):cb(a,b));
   $('pkq').addEventListener('input', row); $('pk').addEventListener('click', e=>{ const b=e.target.closest('[data-pb]'); if(b){ big=b.dataset.pb; row(); $('pk').scrollTop=0; } }); row();
 }
 /* 手動加入：填數量或序號 */
 function addManual(m, md){
   const p=P(md), l=L[m]; if(locked(m)) return shut();
-  if(m==='in'&&!l.cmp){ shut(); if(location.hash!=='#in') { location.hash='in'; show('in'); } waitSn('in',md); return; }
+  if(m==='in'&&!l.cmp){ shut(); if(location.hash!=='#in') { location.hash='in'; show('in'); } waitSn('in',md); if(UN(p)==='個') noSn('in'); return; }
   if(m==='in'){
-    dlg('<h3>'+E(p.name)+'</h3>'+(l.cmp?'<label for="aE">進貨單應到幾台</label><input id="aE" type="number" inputmode="numeric" min="0" max="999" value="'+(l.exp[md]==null?'':l.exp[md])+'">':'')+'<label for="aQ">'+(l.cmp?'現在直接加入幾台（要用掃的就填 0）':'數量')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="999" value="'+(l.cmp?0:1)+'"><label for="aS">序號（多台用空白隔開）</label><input id="aS" autocapitalize="characters" autocomplete="off"><div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+    dlg('<h3>'+E(p.name)+'</h3>'+(l.cmp?'<label for="aE">進貨單應到數量</label><input id="aE" type="number" inputmode="numeric" min="0" max="999" value="'+(l.exp[md]==null?'':l.exp[md])+'">':'')+'<label for="aQ">'+(l.cmp?'現在直接加入的數量（要用掃的就填 0）':'數量')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="999" value="'+(l.cmp?0:1)+'"><label for="aS">序號（多台用空白隔開）</label><input id="aS" autocapitalize="characters" autocomplete="off"><div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
       if(a!=='ok') return; const sn=scanKit.up($('aS').value).split(/[\s,，、]+/).filter(Boolean), q=Number($('aQ').value), ex=l.cmp?$('aE').value:'';
       if(sn.some(s=>!/^[0-9A-Z*\-]{4,25}$/.test(s))) return say('aM','序號只能是英文和數字（4 到 25 碼）',0);
       if(!sn.length&&!(q>=0&&q<=999&&Math.floor(q)===q)) return say('aM','數量要是 0 到 999 的整數',0);
@@ -624,25 +626,25 @@ function addManual(m, md){
   } else {
     const used=l.items.filter(x=>x.model===md), left=p.serials.filter(s=>!used.some(x=>x.serial&&scanKit.sameSerial(x.serial,s))), free=Math.max(0,p.on-p.serials.length-used.filter(x=>!x.serial).reduce((a,x)=>a+x.qty,0));
     if(!left.length&&!free) return dlg('<h3>'+E(p.name)+'</h3><p>'+(used.length?'在庫的都已經在清單裡了。':'這個商品現在沒有庫存，不能出貨。')+'</p>'+btns(['x','知道了','p']));
-    dlg('<h3>'+E(p.name)+'</h3><p class="dim" style="font-size:13px">現有 '+p.on+'・可賣 '+p.av+'</p>'+(left.length?'<div class="dim" style="font-size:13px">勾選要出貨的序號</div>'+left.map(s=>'<label class="ck"><input type="checkbox"'+(left.length===1&&!free?' checked':'')+' value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+(free?'<label for="aQ">'+(left.length?'沒有登記序號的，要出幾台（有 '+free+' 台）':'數量（有 '+free+' 台）')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="'+free+'" value="'+(left.length?0:1)+'">':'')+'<div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+    dlg('<h3>'+E(p.name)+'</h3><p class="dim" style="font-size:13px">現有 '+p.on+'・可賣 '+p.av+'</p>'+(left.length?'<div class="dim" style="font-size:13px">勾選要出貨的序號</div>'+left.map(s=>'<label class="ck"><input type="checkbox"'+(left.length===1&&!free?' checked':'')+' value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+(free?'<label for="aQ">'+(left.length?'沒有登記序號的，要出幾'+UN(p)+'（有 '+free+' '+UN(p)+'）':'數量（有 '+free+' '+UN(p)+'）')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="'+free+'" value="'+(left.length?0:1)+'">':'')+'<div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
       if(a!=='ok') return; const c=[...$('db').querySelectorAll('.ck input:checked')].map(i=>i.value), q=free?Number($('aQ').value):0; 
       if(!(q>=0&&q<=free&&Math.floor(q)===q)) return say('aM','數量要是 0 到 '+free+' 的整數',0); if(!c.length&&!q) return say('aM','請勾序號或填數量',0);
-      c.forEach(s=>add(m,md,s)); if(q) add(m,md,'',q); W[m]=null; renderWork(m); say(m+'-msg','✔ 已加入 '+(c.length+q)+' 台　'+p.name,1); renderList(m); shut(); if(location.hash!=='#out'){ location.hash='out'; show('out'); } });
+      c.forEach(s=>add(m,md,s)); if(q) add(m,md,'',q); W[m]=null; renderWork(m); say(m+'-msg','✔ 已加入 '+(c.length+q)+' '+UN(p)+'　'+p.name,1); renderList(m); shut(); if(location.hash!=='#out'){ location.hash='out'; show('out'); } });
   }
 }
 /* 確認後送出 */
 function review(m){
   const l=L[m]; if(l.stuck) return submit(m,null);
   if(W[m]&&W[m].pin&&!W[m].serial){ W[m]=null; renderWork(m); }
-  if(W[m]){ toast('還有一台沒加入，請先處理或取消'); $(m+'-wk').scrollIntoView({block:'center'}); return; }
+  if(W[m]){ toast('還有一件沒加入，請先處理或取消'); $(m+'-wk').scrollIntoView({block:'center'}); return; }
   const mods=[...new Set(l.items.map(x=>x.model))], bad=mods.map(x=>problems(m,x)&&P(x).name+'：'+problems(m,x)).filter(Boolean);
   if(bad.length) return dlg('<h3>還不能送出</h3>'+bad.map(b=>'<p class="bad">'+E(b)+'</p>').join('')+btns(['x','回去修改','p']));
   const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], hw=hasWhy(m), t=hw?NAME[m]:'退貨入庫';
-  const li=a=>[...new Set(a.map(x=>x.model))].map(md=>'<div class="li"><div style="flex:1"><span class="lm"><i>'+E(sub(P(md)))+'</i>'+E(P(md).name)+'</span></div><b class="n">'+a.reduce((n,x)=>n+(x.model===md?x.qty:0),0)+' 台</b></div>').join('');
+  const li=a=>[...new Set(a.map(x=>x.model))].map(md=>'<div class="li"><div style="flex:1"><span class="lm"><i>'+E(sub(P(md)))+'</i>'+E(P(md).name)+'</span></div><b class="n">'+a.reduce((n,x)=>n+(x.model===md?x.qty:0),0)+' '+UM(md)+'</b></div>').join('');
   /* 依原因分段，送出前一眼看完 */
-  dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+(hw?[...new Set(l.items.map(rk))].map(k=>{ const a=l.items.filter(x=>rk(x)===k); return '<div class="wg">'+whyLine(a[0])+'</div>'+li(a); }).join(''):li(l.items))
-    +(m==='in'&&l.items.some(x=>!x.serial)?'<p class="er" style="color:var(--warn)">其中 '+l.items.reduce((n,x)=>n+(x.serial?0:x.qty),0)+' 台沒有序號，只會記台數。</p>':'')
-    +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' 台').join('、')+'。差異會寫進備註。</p>':'')
+  dlg('<h3>確認'+t+' '+total(m)+' '+UL(m)+'</h3>'+(hw?[...new Set(l.items.map(rk))].map(k=>{ const a=l.items.filter(x=>rk(x)===k); return '<div class="wg">'+whyLine(a[0])+'</div>'+li(a); }).join(''):li(l.items))
+    +(m==='in'&&l.items.some(x=>!x.serial)?'<p class="er" style="color:var(--warn)">其中 '+l.items.reduce((n,x)=>n+(x.serial?0:x.qty),0)+' '+US(l.items.filter(x=>!x.serial).map(x=>P(x.model)))+'沒有序號，只會記數量。</p>':'')
+    +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' '+UM(x[0])+'').join('、')+'。差異會寫進備註。</p>':'')
     +(hw?'':'<div class="two"><div><label for="cO">訂單號</label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div></div>')
     +'<label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
     if(a!=='ok') return; const w=$('cW').value.trim(); if(!w){ say('cM','請填操作人，之後查紀錄才知道是誰',0); return $('cW').focus(); }
@@ -655,16 +657,16 @@ function whyForm(m, md, k){
   const os=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+E(x)+'</option>').join('');
   const draw=()=>{ const b=$('cY').value, w=WHY[m][b]; if(b!==big){ $('cZ').innerHTML=os(w.sub,c.sub); $('cZW').hidden=!w.sub.length; if(big){ $('cT').value=''; $('cO').value=''; } big=b; }
     $('cToW').hidden=!w.to; $('cTl').textContent=w.to||''; $('cOW').hidden=!w.no; $('cOl').textContent=w.no||''; $('cN').placeholder=b==='其他'?'請寫是什麼情況':''; if($('wU')) $('wU').hidden=!!($('wA')&&$('wA').checked); say('wM',''); };
-  dlg('<h3>'+E(P(md).name)+'</h3><p class="dim" style="font-size:13px;margin:0">'+E(sub(P(md)))+'・'+n+' 台</p>'
+  dlg('<h3>'+E(P(md).name)+'</h3><p class="dim" style="font-size:13px;margin:0">'+E(sub(P(md)))+'・'+n+' '+UM(md)+'</p>'
     +'<div class="two"><div><label for="cY">原因</label><select id="cY">'+os(Object.keys(WHY[m]),c.big)+'</select></div><div id="cZW"><label for="cZ">細項</label><select id="cZ"></select></div></div><div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(c.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(c.order||'')+'"></div></div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(c.note||'')+'">'
-    +(n>1?'<div id="wU"><label>要改哪幾台</label>'+(sn.length?'<div class="cks">'+sn.map(x=>'<label><input type="checkbox" checked value="'+E(x.serial)+'">'+E(x.serial)+'</label>').join('')+'</div>':'')+(lo?'<div class="cks">沒有序號的 <input id="wQ" type="number" inputmode="numeric" min="0" max="'+lo.qty+'" value="'+lo.qty+'" aria-label="沒有序號的要改幾台"> 台（共 '+lo.qty+' 台）</div>':'')+'</div>':'')
+    +(n>1?'<div id="wU"><label>要改哪幾'+UM(md)+'</label>'+(sn.length?'<div class="cks">'+sn.map(x=>'<label><input type="checkbox" checked value="'+E(x.serial)+'">'+E(x.serial)+'</label>').join('')+'</div>':'')+(lo?'<div class="cks">沒有序號的 <input id="wQ" type="number" inputmode="numeric" min="0" max="'+lo.qty+'" value="'+lo.qty+'" aria-label="沒有序號的要改多少"> '+UM(md)+'（共 '+lo.qty+' '+UM(md)+'）</div>':'')+'</div>':'')
     +(more?'<label class="ck" style="border:0"><input type="checkbox" id="wA">整張清單都用這個原因</label>':'')+'<div class="msg" id="wM"></div>'+btns(['x','取消'],['ok','套用','p']), a=>{
     if(a!=='ok') return; const w=WHY[m][big], all=!!($('wA')&&$('wA').checked), v={big,sub:w.sub.length?$('cZ').value:'',to:w.to?$('cT').value.trim():'',order:w.no?scanKit.up($('cO').value).trim():'',note:$('cN').value.trim()};
     if(big==='其他'&&!v.note){ say('wM','選「其他」時，請在備註寫一下是什麼情況',0); return $('cN').focus(); }
     if(all) l.items.forEach(x=>Object.assign(x,v));
     else { const on=$('wU')?[...$('wU').querySelectorAll('input:checked')].map(i=>i.value):null, q=lo?($('wQ')?Number($('wQ').value):lo.qty):0;
-      if(lo&&!(q>=0&&q<=lo.qty&&Math.floor(q)===q)) return say('wM','台數要是 0 到 '+lo.qty+' 的整數',0);
-      if(on&&!on.length&&!q) return say('wM','請至少選一台',0);
+      if(lo&&!(q>=0&&q<=lo.qty&&Math.floor(q)===q)) return say('wM','數量要是 0 到 '+lo.qty+' 的整數',0);
+      if(on&&!on.length&&!q) return say('wM','請至少選一'+UM(md)+'',0);
       sn.forEach(x=>{ if(!on||on.indexOf(x.serial)>-1) Object.assign(x,v); });
       if(q&&q===lo.qty) Object.assign(lo,v); else if(q){ lo.qty-=q; l.items.splice(l.items.indexOf(lo)+1,0,Object.assign({},lo,v,{qty:q})); } }
     /* 同型號、同原因、沒有序號的併回一行 */
@@ -681,15 +683,15 @@ function submit(m, btn){
 }
 function shipResv(r){
   if(!r||locked('out')) return; const go=()=>{ L.out=Object.assign(blank('out'),{resv:r.id,order:r.order||''}); keep('out'); renderList('out'); location.hash='out'; const p=P(r.model); if(p.serials.length) addManual('out',r.model); else { add('out',r.model,'',r.qty); renderList('out'); } };
-  if(L.out.items.length) dlg('<h3>換成這張預訂單？</h3><p>出貨清單上原本的 '+total('out')+' 台會拿掉。</p>'+btns(['x','先不要'],['ok','換成這張','p']), ()=>{ shut(); go(); }); else go();
+  if(L.out.items.length) dlg('<h3>換成這張預訂單？</h3><p>出貨清單上原本的 '+total('out')+' '+UL('out')+'會拿掉。</p>'+btns(['x','先不要'],['ok','換成這張','p']), ()=>{ shut(); go(); }); else go();
 }
 
 /* ---------- 商品：明細、新增、修改、盤點 ---------- */
 function detail(x){
   const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
-  return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' 台：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' 台沒有登記序號':''):(x.on?x.on+' 台都沒有登記序號，只記數量。':'目前沒有庫存。'))
-    +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' 台・'+lastT(x)+'</div>'
-    +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' 台').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
+  return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' '+UN(x)+'：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+UN(x)+'沒有登記序號':''):(x.on?x.on+' '+UN(x)+'都沒有登記序號，只記數量。':'目前沒有庫存。'))
+    +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' '+UN(x)+'・'+lastT(x)+'</div>'
+    +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' '+UN(x)+'').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
     +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'
     +'<div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div></div>';
 }
@@ -716,7 +718,7 @@ function xlPlan(rows, p){
   if(p.errors.length) return dlg('<h3>有 '+p.errors.length+' 列要修正</h3><p class="dim" style="font-size:13px;margin:0">整份都還沒匯入，改好再匯入一次。</p>'+cut(p.errors,x=>'<div class="li"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+(x.n?'第 '+x.n+' 列':'')+'</b> '+E(x.model)+'<br><span class="bad" style="font-size:13px">'+E(x.msg)+'</span></div></div>',20)+btns(['x','知道了','p']));
   const n=p.add.length+p.edit.length+p.move.length; if(!n) return dlg('<h3>沒有要改的</h3><p>檔案裡 '+p.same+' 個型號都跟現在一樣。</p>'+btns(['x','知道了','p']));
   const rid=newRid(), nb=[...new Set(p.add.map(x=>x.cat.split('｜')[0]))].filter(b=>BIG.indexOf(b)<0&&!S.stock.some(x=>cp(x).big===b));
-  dlg('<h3>確認匯入</h3>'+(p.add.length?sec('新增 '+p.add.length+' 個型號',cut(p.add,x=>li(x.name,x.to+' 台'))):'')+(p.move.length?sec('調整台數或序號 '+p.move.length+' 個',cut(p.move,x=>li(x.name,x.from===x.to?'換序號':x.from+' → '+x.to+' 台'))):'')+(p.edit.length?sec('修改資料 '+p.edit.length+' 個',cut(p.edit,x=>li(x.name,x.fields.join('、')))):'')
+  dlg('<h3>確認匯入</h3>'+(p.add.length?sec('新增 '+p.add.length+' 個型號',cut(p.add,x=>li(x.name,x.to+' '+UN(x.cat?x:P(x.model))+''))):'')+(p.move.length?sec('調整數量或序號 '+p.move.length+' 個',cut(p.move,x=>li(x.name,x.from===x.to?'換序號':x.from+' → '+x.to+' '+UN(x.cat?x:P(x.model))+''))):'')+(p.edit.length?sec('修改資料 '+p.edit.length+' 個',cut(p.edit,x=>li(x.name,x.fields.join('、')))):'')
     +(nb.length?'<p class="er" style="color:var(--warn)">會多出新的大類：'+E(nb.join('、'))+'</p>':'')+(p.same?'<p class="dim" style="font-size:13px;margin:8px 0 0">另外 '+p.same+' 個型號沒有變。</p>':'')
     +'<label for="xW">操作人</label><input id="xW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><div class="msg" id="xM"></div>'+btns(['x','取消'],['ok','確認匯入','p']), (a,b)=>{
       if(a!=='ok') return; const w=$('xW').value.trim(); if(!w) return say('xM','請填操作人',0); inv.setWho(w);
@@ -728,6 +730,14 @@ function prodForm(p, cb){
     if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:[$('pC').value,$('pBr').value.trim().replace(/｜/g,' '),$('pK').value.trim().replace(/｜/g,' ')].join('｜').replace(/｜+$/,''),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
     send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
 }
+/* 一次設定多個：列出已設定的和近 3 個月有出貨的；其他用「修改」或 Excel */
+function safeForm(ps){
+  const a=ps.filter(x=>x.safe>0||x.o90>0).sort((x,y)=>(y.o90||0)-(x.o90||0));
+  dlg('<h3>設定安全庫存</h3><p class="dim" style="font-size:13px;margin:0 0 6px">現有低於這個數量就會提醒，0 是不提醒。這裡列出近 3 個月有出貨的，其他商品點進去按「修改」，或用 Excel 一次填。</p>'+(a.length?a.map(x=>'<div class="li sf"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+E(x.name)+'</b><br><small class="dim">現有 '+x.on+'・近 3 個月出 '+(x.o90||0)+' '+UN(x)+'</small></div><input type="number" inputmode="numeric" min="0" max="999" data-s0="'+E(x.model)+'" value="'+x.safe+'" aria-label="'+E(x.name)+' 安全庫存"></div>').join(''):'<p class="emp">這一類近 3 個月沒有出貨</p>')+'<div class="msg" id="sM"></div>'+(a.length?btns(['x','取消'],['ok','儲存','p']):btns(['x','關閉'])), (k,b)=>{
+    if(k!=='ok') return; const rows=[]; let bad=null; $('db').querySelectorAll('[data-s0]').forEach(i=>{ const v=i.value===''?0:Number(i.value); if(!(v>=0&&v<=999&&Math.floor(v)===v)) bad=bad||i; else if(v!==P(i.dataset.s0).safe) rows.push({n:rows.length+1,model:i.dataset.s0,safe:String(v)}); });
+    if(bad){ bad.focus(); return say('sM','安全庫存要是 0 到 999 的整數',0); } if(!rows.length) return shut();
+    send({a:'import',rid:newRid(),rows},b).then(d=>{ if(!d.ok) return say('sM',d.plan&&d.plan.errors[0]?d.plan.errors[0].msg:d.msg,0); shut(); toast('✔ 已設定 '+rows.length+' 款安全庫存',1); return load(); }).catch(err=>say('sM',neterr(err),0)); });
+}
 function noteForm(md){
   const p=P(md), old=p.note||'';
   dlg('<h3>備註　'+E(p.name)+'</h3><textarea id="nT" rows="6" maxlength="500" aria-label="備註" placeholder="例：1 台保留給王先生、放在 2F">'+E(old)+'</textarea><div class="msg" id="nM"></div>'+btns(['x','取消'],['ok','儲存','p']), (a,b)=>{
@@ -735,7 +745,7 @@ function noteForm(md){
 }
 function count(md){
   const p=P(md), lo=Math.max(0,p.on-p.serials.length), rid=newRid();
-  dlg('<h3>盤點　'+E(p.name)+'</h3><p class="dim" style="font-size:13px">系統現有 '+p.on+' 台。照現場實際狀況改，差額會自動算。</p>'+(p.serials.length?'<div class="dim" style="font-size:13px">找不到的序號請取消勾選</div>'+p.serials.map(s=>'<label class="ck"><input type="checkbox" checked value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+'<label for="kQ">'+(p.serials.length?'沒有登記序號的，實際有幾台':'實際有幾台')+'</label><input id="kQ" type="number" inputmode="numeric" min="0" max="999" value="'+lo+'"><label for="kN">原因</label><input id="kN" maxlength="50"><label for="kW">操作人</label><input id="kW" maxlength="20" value="'+E(inv.who())+'"><div class="msg" id="kM"></div>'+btns(['x','取消'],['ok','儲存盤點','p']), (a,b)=>{
+  dlg('<h3>盤點　'+E(p.name)+'</h3><p class="dim" style="font-size:13px">系統現有 '+p.on+' '+UN(p)+'。照現場實際狀況改，差額會自動算。</p>'+(p.serials.length?'<div class="dim" style="font-size:13px">找不到的序號請取消勾選</div>'+p.serials.map(s=>'<label class="ck"><input type="checkbox" checked value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+'<label for="kQ">'+(p.serials.length?'沒有登記序號的，實際數量':'實際數量')+'</label><input id="kQ" type="number" inputmode="numeric" min="0" max="999" value="'+lo+'"><label for="kN">原因</label><input id="kN" maxlength="50"><label for="kW">操作人</label><input id="kW" maxlength="20" value="'+E(inv.who())+'"><div class="msg" id="kM"></div>'+btns(['x','取消'],['ok','儲存盤點','p']), (a,b)=>{
     if(a!=='ok') return; const w=$('kW').value.trim(), q=$('kQ').value; if(q==='') return say('kM','請填實際數量',0); if(!w) return say('kM','請填操作人',0); inv.setWho(w);
     send({a:'count',model:md,loose:Number(q),missing:[...$('db').querySelectorAll('.ck input:not(:checked)')].map(i=>i.value),note:$('kN').value.trim(),rid},b).then(d=>{ if(!d.ok) return say('kM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('kM',neterr(err),0)); });
 }
@@ -766,7 +776,7 @@ $('lxB').onclick=()=>{
     return [(x.ym?x.ym.slice(0,4)+'/':'')+x.t, TY(x.type), y[0], y[1]||'', c.br, c.kind||c.big||'', x.model, p.name||'', Number(x.qty), x.serial, x.to||'', String(x.order||''), x.note||'', x.who, x.state||'']; });
   if(!rows.length) return toast('這段時間沒有紀錄可以匯出'); if(lShown.cut) toast('紀錄太多，只匯出最近 3000 列。請選月份分次匯出');
   const pd=lY?lY+(lM?'年'+Number(lM)+'月':'年'):'全部';
-  xl.save('進出紀錄_'+pd+'.xlsx', xl.book([{name:'進出紀錄',widths:[17,8,14,14,10,16,24,28,8,20,16,16,30,10,10],rows:[['時間','類型','原因','細項','品牌','品類','型號','品名','台數','序號','對象','單號','備註','操作人','狀態']].concat(rows)}]))
+  xl.save('進出紀錄_'+pd+'.xlsx', xl.book([{name:'進出紀錄',widths:[17,8,14,14,10,16,24,28,8,20,16,16,30,10,10],rows:[['時間','類型','原因','細項','品牌','品類','型號','品名','數量','序號','對象','單號','備註','操作人','狀態']].concat(rows)}]))
     .then(()=>{ if(!lShown||!lShown.cut) toast('✔ 已匯出 '+rows.length+' 列',1); }).catch(e=>toast(e&&e.code==='declined'?'沒有存檔':'這裡不能存檔，請改用電腦或手機的瀏覽器開啟'));
 };
 $('ly').addEventListener('change',()=>{ lAuto=false; lY=$('ly').value; lM=''; lOpen=''; renderLog(); });
@@ -781,8 +791,8 @@ function renderLog(){
   lShown={groups:a,why:$('lw').value,cut:pd.cut};
   $('lList').innerHTML=a.length?a.slice(0,MAX).map(b=>{ const x=b.x, mh=!lM&&x.ym&&x.ym!==hd?'<div class="mh">'+E(x.ym.slice(0,4)+' 年 '+Number(x.ym.slice(5))+' 月')+'</div>':'', v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'', kk=r=>[r.why,r.to,r.order].join('\u0001'), gs=[...new Set(b.rows.map(kk))].map(k=>b.rows.filter(r=>kk(r)===k));
     if(mh) hd=x.ym;
-    return mh+'<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> 台':'')+'</span>').slice(0,open?999:6).join('')+(!open&&Object.keys(cc).length>6?'<small>…還有 '+(Object.keys(cc).length-6)+' 個型號</small>':'')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
-      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'沒有序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+[...new Set(b.rows.map(r=>r.note).filter(Boolean))].map(t=>'<div>備註：'+E(t)+'</div>').join('')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join('')+(a.length>MAX||pd.cut?'<p class="emp">紀錄很多，只列最近的 '+Math.min(a.length,MAX)+' 筆。請選月份或搜尋</p>':''):'<p class="emp">'+(q||$('lw').value?'這段時間找不到符合的紀錄'+(lY?'<br><button class="btn sm" id="lAll" style="margin-top:8px">找全部年份</button>':''):loaded?'還沒有紀錄':'讀取中…')+'</p>';
+    return mh+'<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> '+UM(m):'')+'</span>').slice(0,open?999:6).join('')+(!open&&Object.keys(cc).length>6?'<small>…還有 '+(Object.keys(cc).length-6)+' 個型號</small>':'')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' '+US(b.rows.map(r=>P(r.model)))+'</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
+      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'沒有序號 '+r.qty+' '+UM(r.model))+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+[...new Set(b.rows.map(r=>r.note).filter(Boolean))].map(t=>'<div>備註：'+E(t)+'</div>').join('')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join('')+(a.length>MAX||pd.cut?'<p class="emp">紀錄很多，只列最近的 '+Math.min(a.length,MAX)+' 筆。請選月份或搜尋</p>':''):'<p class="emp">'+(q||$('lw').value?'這段時間找不到符合的紀錄'+(lY?'<br><button class="btn sm" id="lAll" style="margin-top:8px">找全部年份</button>':''):loaded?'還沒有紀錄':'讀取中…')+'</p>';
 }
 $('lq').addEventListener('input', renderLog); $('lw').addEventListener('change', renderLog);
 $('lList').addEventListener('click', e=>{ if(e.target.id==='lAll'){ lAuto=false; lY=lM=''; return renderLog(); } if(e.target.id==='lRe'){ lCache={}; return renderLog(); } const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');

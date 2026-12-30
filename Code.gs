@@ -28,6 +28,12 @@ function pastMoves_(s) {
   while ((x = re.exec(String(s || '')))) out.push({ d: Number(x[1]), out: x[2] === '-' ? Number(x[3]) : 0 });
   return out;
 }
+/* 單位：配件算「個」，其他算「台」，混在一起算「件」 */
+function unit_(x) { return /^配件耗材/.test(String(x && x.cat || '')) ? '個' : '台'; }
+function units_(stock, models) {
+  var u = {}; stock.forEach(function (x) { if (models.indexOf(x.model) > -1) u[unit_(x)] = 1; });
+  u = Object.keys(u); return u.length > 1 ? '件' : u[0] || '台';
+}
 function ymd_(t) { return Number(day_(t).replace(/-/g, '')) || 0; }
 
 function calcStock(products, moves, resvs, now) {
@@ -47,7 +53,7 @@ function calcStock(products, moves, resvs, now) {
     else if (x.type === '盤點調整') { r.on += q; if (q > 0 && x.serial) r.serials.push(String(x.serial)); if (q < 0 && x.serial) { var j = r.serials.indexOf(String(x.serial)); if (j > -1) r.serials.splice(j, 1); } }
   });
   resvs.forEach(function (x) { if (x.status === '保留中' && m[x.model]) m[x.model].rs += Number(x.qty) || 0; });
-  return Object.keys(m).map(function (k) { var r = m[k]; r.av = r.on - r.rs; r.low = r.safe > 0 && r.av <= r.safe; return r; });
+  return Object.keys(m).map(function (k) { var r = m[k]; r.av = r.on - r.rs; r.low = r.safe > 0 && r.av < r.safe; return r; });
 }
 
 function findSerial(stock, serial) {
@@ -130,13 +136,13 @@ function checkBatch(stock, resvs, p) {
       v = resvs.filter(function (x) { return x.id === String(p.resv); })[0];
       if (!v) bad(null, '查不到預訂單 ' + p.resv);
       else if (v.status !== '保留中') { bad(null, '預訂單 ' + p.resv + ' 狀態是「' + v.status + '」'); v = null; }
-      else if (need[v.model] !== v.qty) bad({ model: v.model }, '預訂單是 ' + v.qty + ' 台，清單是 ' + (need[v.model] || 0) + ' 台');
+      else if (need[v.model] !== v.qty) bad({ model: v.model }, '預訂單是 ' + v.qty + ' ' + unit_(byModel[v.model]) + '，清單是 ' + (need[v.model] || 0) + ' ' + unit_(byModel[v.model]));
     }
     Object.keys(need).forEach(function (m) {
       var r = byModel[m], av = r.av + (v && v.model === m ? v.qty : 0), free = Math.max(0, r.on - r.serials.length);
-      if (r.on < need[m]) bad({ model: m }, '現有只有 ' + r.on + ' 台，不能出貨 ' + need[m] + ' 台');
-      else if (av < need[m]) bad({ model: m }, '可賣只有 ' + av + ' 台（另外 ' + (r.on - av) + ' 台已被預訂）');
-      else if ((loose[m] || 0) > free) bad({ model: m }, free ? '沒有登記序號的只有 ' + free + ' 台，其他請掃序號或從在庫序號點選' : '這個型號在庫的每一台都有序號，請掃序號或從在庫序號點選');
+      if (r.on < need[m]) bad({ model: m }, '現有只有 ' + r.on + ' ' + unit_(r) + '，不能出貨 ' + need[m] + ' ' + unit_(r));
+      else if (av < need[m]) bad({ model: m }, '可賣只有 ' + av + ' ' + unit_(r) + '（另外 ' + (r.on - av) + ' ' + unit_(r) + '已被預訂）');
+      else if ((loose[m] || 0) > free) bad({ model: m }, free ? '沒有登記序號的只有 ' + free + ' ' + unit_(r) + '，其他請掃序號或從在庫序號點選' : '這個型號在庫的每一台都有序號，請掃序號或從在庫序號點選');
     });
   }
   return { errors: errors, rows: rows };
@@ -165,7 +171,7 @@ function checkVoid(products, moves, resvs, batch) {
     var was = by[r.model];
     if (r.on === was.on && r.av === was.av) continue;
     if (r.on < 0 || r.on < r.serials.length) return '「' + r.name + '」已經出貨一部分，作廢後數量會不對，請改用盤點調整';
-    if (r.av < 0) return '「' + r.name + '」有 ' + r.rs + ' 台被預訂，作廢後會不夠';
+    if (r.av < 0) return '「' + r.name + '」有 ' + r.rs + ' ' + unit_(r) + '被預訂，作廢後會不夠';
   }
   return null;
 }
@@ -184,7 +190,7 @@ function countRows(stock, p) {
   if (diff) rows.push({ model: r.model, qty: diff, serial: '' });
   if (!rows.length) return { err: '跟系統數量一樣，不用調整' };
   var left = loose + r.serials.length - miss.length;
-  if (left < r.rs) return { err: '有 ' + r.rs + ' 台已被預訂，盤點後只剩 ' + left + ' 台，請先處理預訂單' };
+  if (left < r.rs) return { err: '有 ' + r.rs + ' ' + unit_(r) + '已被預訂，盤點後只剩 ' + left + ' ' + unit_(r) + '，請先處理預訂單' };
   return { rows: rows, left: left };
 }
 
@@ -236,7 +242,7 @@ function planImport(d, rows) {
     });
     /* 台數與序號 */
     var qt = txt(w.qty), sn = up_(w.sn).split(/[\s,，、;；]+/).filter(String), cur = r.serials.map(String), loose0 = r.on - cur.length, loose = loose0, plus = [], minus = [];
-    if (qt && !(Number(qt) >= 0 && Number(qt) <= 999 && Math.floor(Number(qt)) === Number(qt))) bad('現有台數要是 0 到 999 的整數');
+    if (qt && !(Number(qt) >= 0 && Number(qt) <= 999 && Math.floor(Number(qt)) === Number(qt))) bad('現有數量要是 0 到 999 的整數');
     else {
       sn.forEach(function (k, i) {
         if (!/^[0-9A-Z*\-]{4,25}$/.test(k)) return bad('序號 ' + k + ' 格式不對');
@@ -247,16 +253,16 @@ function planImport(d, rows) {
       if (sn.length) {
         plus = sn.filter(function (k) { return !cur.some(function (y) { return sameSerial(y, k); }); });
         minus = cur.filter(function (y) { return !sn.some(function (k) { return sameSerial(y, k); }); });
-        if (qt && Number(qt) < sn.length) bad('現有台數 ' + qt + ' 比序號 ' + sn.length + ' 個還少');
+        if (qt && Number(qt) < sn.length) bad('現有數量 ' + qt + ' 比序號 ' + sn.length + ' 個還少');
         else loose = qt ? Number(qt) - sn.length : 0;
       } else if (qt) {
         if (Number(qt) === 0) { minus = cur; loose = 0; }
-        else if (Number(qt) < cur.length) bad('要減到 ' + qt + ' 台，請在序號欄留下還在的序號');
+        else if (Number(qt) < cur.length) bad('要減到 ' + qt + ' ' + unit_(x) + '，請在序號欄留下還在的序號');
         else loose = Number(qt) - cur.length;
       }
     }
     var to = cur.length + plus.length - minus.length + loose;
-    if (!er.length && to < r.rs) bad('有 ' + r.rs + ' 台已被預訂，不能改成 ' + to + ' 台');
+    if (!er.length && to < r.rs) bad('有 ' + r.rs + ' ' + unit_(x) + '已被預訂，不能改成 ' + to + ' ' + unit_(x));
     if (er.length) return out.errors.push({ n: w.n, model: md, msg: er.join('；') });
     var cat = c.join('') ? [0, 1, 2].map(function (i) { return c[i] || cat0[i] || ''; }).join('｜').replace(/｜+$/, '') : (x ? x.cat : '其他');
     if (/^｜/.test(cat)) cat = '其他' + cat;
@@ -289,15 +295,15 @@ function checkMove(stock, resvs, p) {
   if (p.serial && q !== 1) return '有序號時數量只能是 1';
   if ((p.type === '進貨' || p.type === '退貨') && p.serial && findSerial(stock, p.serial)) return '序號 ' + p.serial + ' 已經在庫，不能重複入庫';
   if (p.type === '銷貨') {
-    if (r.on < q) return '現有只有 ' + r.on + ' 台，不能出貨 ' + q + ' 台';
+    if (r.on < q) return '現有只有 ' + r.on + ' ' + unit_(r) + '，不能出貨 ' + q + ' ' + unit_(r);
     if (p.serial) { var s = findSerial(stock, p.serial); if (!s || s.model !== p.model) return '序號 ' + p.serial + ' 不在這個型號的庫存裡'; }
     if (p.resv) {
       var v = resvs.filter(function (x) { return x.id === p.resv; })[0];
       if (!v) return '查不到預訂單 ' + p.resv;
       if (v.status !== '保留中') return '預訂單 ' + p.resv + ' 狀態是「' + v.status + '」';
       if (v.model !== p.model) return '預訂單的型號是 ' + v.model;
-      if (q > v.qty) return '預訂單只有 ' + v.qty + ' 台';
-    } else if (r.av < q) return '可賣只有 ' + r.av + ' 台（其餘已被預訂），請選對應的預訂單出貨';
+      if (q > v.qty) return '預訂單只有 ' + v.qty + ' ' + unit_(r);
+    } else if (r.av < q) return '可賣只有 ' + r.av + ' ' + unit_(r) + '（其餘已被預訂），請選對應的預訂單出貨';
   }
   return null;
 }
@@ -307,7 +313,7 @@ function checkReserve(stock, p) {
   if (!r) return '查不到型號 ' + p.model;
   var q = Number(p.qty);
   if (!(q >= 1 && q <= 99 && Math.floor(q) === q)) return '數量要是 1 到 99 的整數';
-  if (r.av < q) return '可賣只有 ' + r.av + ' 台，預訂會超賣';
+  if (r.av < q) return '可賣只有 ' + r.av + ' ' + unit_(r) + '，預訂會超賣';
   return null;
 }
 
@@ -439,7 +445,7 @@ function doPost(e) {
       ss_().getSheetByName('異動').appendRow([now, q.type, q.model, q.qty, clean(q.serial, 20), clean(q.order, 20), clean(q.resv, 20), who, clean(p.note, 100)]);
       if (q.type === '銷貨' && q.resv) setResv_(q.resv, '已出貨', now);
       health_('write');
-      return out_({ ok: true, msg: q.type + ' ' + q.model + ' ' + q.qty + ' 台' });
+      return out_({ ok: true, msg: q.type + ' ' + q.model + ' ' + q.qty + ' ' + unit_(d.stock.filter(function (x) { return x.model === q.model; })[0]) });
     }
     if (p.a === 'batch' || p.a === 'count' || p.a === 'import') {
       var rid = String(p.rid || '').replace(/[^0-9A-Za-z\-]/g, '').slice(0, 40);
@@ -452,7 +458,7 @@ function doPost(e) {
         if (p.test) return out_({ ok: true, test: true });
         append_('異動', cr.rows.map(function (x) { return [now, '盤點調整', x.model, x.qty, x.serial, '', '', who, clean(p.note, 100), rid, '']; }), [3, 5]);
         health_('write');
-        return out_({ ok: true, msg: '盤點完成，現有 ' + cr.left + ' 台' });
+        return out_({ ok: true, msg: '盤點完成，現有 ' + cr.left + ' ' + unit_(d.stock.filter(function (x) { return x.model === String(p.model); })[0]) });
       }
       if (p.a === 'import') {
         var im = planImport(d, p.rows), sum = { add: im.add, edit: im.edit.map(function (x) { return { model: x.model, name: x.name, fields: x.fields }; }), move: im.move, same: im.same, errors: im.errors };
@@ -467,7 +473,7 @@ function doPost(e) {
         if (im.add.length) append_('商品', im.add.map(function (x) { return [x.model, clean(x.name, 60), clean(x.cat, 60), x.safe, x.codes.join(' '), lead_(x.note)]; }), [1, 2, 5, 6]);
         if (im.moves.length) append_('異動', im.moves.map(function (x) { return [now, '盤點調整', x.model, x.qty, x.serial, '', '', who, 'Excel 匯入', rid, '', '', '']; }), [3, 5, 6, 13]);
         health_('write');
-        return out_({ ok: true, msg: '匯入完成：新增 ' + im.add.length + ' 個型號，修改 ' + im.edit.length + ' 個，調整台數或序號 ' + im.move.length + ' 個' });
+        return out_({ ok: true, msg: '匯入完成：新增 ' + im.add.length + ' 個型號，修改 ' + im.edit.length + ' 個，調整數量或序號 ' + im.move.length + ' 個' });
       }
       var c = checkBatch(d.stock, d.resvs, p);
       if (c.errors.length) return out_({ ok: false, msg: c.errors[0].msg, errors: c.errors });
@@ -476,7 +482,7 @@ function doPost(e) {
       append_('異動', c.rows.map(function (x) { n += x.qty; return [now, String(p.type), x.model, x.qty, x.serial, clean(up_(x.order), 30), clean(rs, 20), who, clean(x.note, 100), rid, '', clean(x.why, 30), clean(x.to, 40)]; }), [3, 5, 6, 13]);
       if (rs) setResv_(rs, '已出貨', now);
       health_('write');
-      return out_({ ok: true, n: n, msg: (p.type === '銷貨' ? '出貨' : p.type) + '完成，共 ' + n + ' 台' });
+      return out_({ ok: true, n: n, msg: (p.type === '銷貨' ? '出貨' : p.type) + '完成，共 ' + n + ' ' + units_(d.stock, c.rows.map(function (x) { return x.model; })) });
     }
     if (p.a === 'void') {
       var ev = checkVoid(d.products, d.moves, d.resvs, String(p.batch || ''));
