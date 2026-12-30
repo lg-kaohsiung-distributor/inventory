@@ -146,6 +146,9 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 #pk .cg{border:0;box-shadow:none;padding:0;margin:0}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .basic #sSum{display:none}
+.wr{display:flex;width:100%;gap:10px;align-items:center;margin-top:8px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;background:none;color:var(--ink);font-size:14px;text-align:left}.wr span{flex:1;min-width:0;overflow-wrap:anywhere}.wr b{font-weight:600}.wr i,.wg i{font-style:normal;color:var(--mute);margin-left:8px}.wr u{font-size:13px;white-space:nowrap}
+.wg{margin-top:12px;font-size:13px;overflow-wrap:anywhere}
+.cks{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin-top:4px}.cks label{display:flex;gap:7px;align-items:center;margin:0;min-height:36px;font:500 14px var(--fn);color:var(--ink)}.cks input[type=checkbox]{width:19px;height:19px;min-height:19px;padding:0}.cks input[type=number]{width:72px}
 .two{display:flex;gap:10px}.two>div{flex:1;min-width:0}[hidden]{display:none!important}
 .lm{display:block;overflow-wrap:anywhere}.lm i{font-style:normal;font-weight:600;margin-right:8px}.lm+.lm{margin-top:3px}.lt small.wy{color:var(--ink);display:block}
 .nt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.nt b{font-weight:600;color:var(--ink);padding-top:2px}.nt p{margin:0;padding-top:2px;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink)}.nt p.dim{color:var(--mute)}.nt .btn{white-space:nowrap}
@@ -398,14 +401,26 @@ const OPEN='app-v2.html?openExternalBrowser=1';
 const HELP={
  start:'<h3>怎麼試用</h3><p>這裡是測試環境，商品和數量照 12/15 的庫存表放進來，跟你們原本的試算表不相連，可以放心按，按錯可以作廢。表上備註的序號也放進來了，店裡現有的貨可以直接掃來試「出貨」；再掃去進貨會提醒已經在庫。</p><ol><li><b>進貨</b>：按「進貨點收」→「開相機掃碼」，對著箱子上的貼紙。型號和序號都讀到就自動加入一台，接著掃下一台，最後按「確認入庫」。</li><li><b>看庫存</b>：回到「庫存」，數字會跟著增加；點商品可以看到剛才的序號。</li><li><b>出貨</b>：按「出貨」，掃同一個序號，按「確認出貨」。</li><li><b>查紀錄</b>：「紀錄」裡看得到誰、什麼時候、哪幾台；按錯就在這裡作廢，庫存會還原。</li></ol><p class="dim" style="font-size:13px">手邊沒有商品時，可以掃<a href="test-barcodes.html" target="_blank" rel="noopener">測試用條碼</a>，或直接用打字、選商品的方式試。</p>',
  in:'<h3>進貨點收</h3><ol><li>鏡頭對著貼紙，讓「商品條碼」和「製造號碼（S/N）」兩個條碼一起入鏡，距離約 15 到 25 公分。</li><li>兩個都讀到會嗶一聲並自動加入；只讀到一個時，畫面會告訴你還缺什麼。</li><li>同一台重複掃不會多算。</li><li>按「確認入庫」之前，庫存都不會變。</li></ol><p class="dim" style="font-size:13px">沒看過的商品條碼，第一次要選是哪個商品，之後就會記住。沒掃完離開也沒關係，清單會留在這支手機上。</p>',
- out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有台數時會擋下來。</li></ol><p class="dim" style="font-size:13px">按「確認出貨」時選原因（出給客人、回門市、退給供應商、同業往來、移倉）；少見的情況選「其他」寫備註。按確認之前，庫存都不會變。</p>'
+ out:'<h3>出貨</h3><ol><li>掃機身或箱子上的製造號碼，在庫的序號會自動認出型號。</li><li>也可以按「選商品」，從在庫序號勾選。</li><li>數量超過現有台數時會擋下來。</li></ol><p class="dim" style="font-size:13px">每個家電下面都有自己的原因，先預設「出給客人」；不一樣的點「改原因」（回門市、退給供應商、同業往來、移倉），少見的情況選「其他」寫備註。按確認之前，庫存都不會變。</p>'
 };
 document.addEventListener('click', e=>{ const b=e.target.closest('[data-help]'); if(b) dlg((/ Line\//i.test(navigator.userAgent)?'<p class="later-note">你正在 LINE 裡開網頁，相機可能打不開。<a href="'+OPEN+'">改用手機瀏覽器開啟</a></p>':'')+HELP[b.dataset.help]+btns(['x','知道了','p'])); });
 
 /* ---------- 進貨／出貨清單（存在這台裝置，確認後才送出） ---------- */
+/* 進出貨原因：大類 → 子分類。照庫存表 29 個月備註裡常見的情況分；少見的選「其他」寫備註。
+   to＝對象欄的名稱（空白就不顯示），no＝單號欄的名稱 */
+const WHY={
+ out:{'出給客人':{sub:['一般出貨','先送宅配中心'],to:'客人姓名',no:'訂單號'},'回門市':{sub:['補貨','陳列','門市出貨']},'退給供應商':{sub:['退貨','退轉'],to:'供應商',no:'退貨單號'},'同業往來':{sub:['借出','調貨給同業','換貨','還給同業'],to:'同業名稱'},'移倉':{sub:['回主倉','其他倉庫'],to:'倉庫名稱'},'其他':{sub:[]}},
+ in:{'供應商進貨':{sub:[],to:'供應商',no:'進貨單號'},'移倉進來':{sub:['從主倉','從門市','其他倉庫'],to:'倉庫名稱'},'同業往來':{sub:['同業還貨','跟同業調貨','換貨'],to:'同業名稱'},'其他':{sub:[]}}};
+const whyShow=w=>String(w||'').replace('｜','・');
+/* 原因跟著每一台走：同一張清單裡，每個家電可以有不同的原因、對象、單號、備註 */
+const rk=x=>[x.big,x.sub,x.to,x.order,x.note].map(v=>v||'').join('\u0001');
+const why0=m=>{ const b=Object.keys(WHY[m])[0]; return {big:b,sub:WHY[m][b].sub[0]||'',to:'',order:L[m].resv?L[m].order||'':'',note:''}; };
+const whyOf=x=>[x.big,x.sub].filter(Boolean).join('｜');
+const whyLine=x=>'<b>'+E(whyShow(whyOf(x)))+'</b>'+[x.to,x.order,x.note].filter(Boolean).map(v=>'<i>'+E(v)+'</i>').join('');
+const hasWhy=m=>L[m].kind!=='退貨';
 const L={}, W={in:null,out:null}, last={in:null,out:null}, NAME={in:'入庫',out:'出貨'};
-const blank=m=>({rid:'',kind:m==='in'?'進貨':'銷貨',order:'',note:'',resv:'',big:'',sub:'',to:'',cmp:false,exp:{},items:[],stuck:false,errs:[]});
-['in','out'].forEach(m=>{ try{ L[m]=Object.assign(blank(m),JSON.parse(localStorage.getItem('inv-list-'+m)||'{}')); }catch(e){ L[m]=blank(m); } });
+const blank=m=>({rid:'',kind:m==='in'?'進貨':'銷貨',order:'',note:'',resv:'',cmp:false,exp:{},items:[],stuck:false,errs:[]});
+['in','out'].forEach(m=>{ try{ L[m]=Object.assign(blank(m),JSON.parse(localStorage.getItem('inv-list-'+m)||'{}')); L[m].items=L[m].items.map(x=>x.big?x:Object.assign(why0(m),x)); }catch(e){ L[m]=blank(m); } });
 function keep(m){ try{ localStorage.setItem('inv-list-'+m,JSON.stringify(L[m])); }catch(e){} }
 function newRid(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6); }
 const total=m=>L[m].items.reduce((n,x)=>n+x.qty,0);
@@ -419,8 +434,8 @@ function add(m, model, serial, qty){
     if(l.items.some(x=>x.model===model&&x.serial&&scanKit.sameSerial(x.serial,serial))) return '這台已經在清單裡';
     if(m==='in'&&p.serials.some(x=>scanKit.sameSerial(x,serial))) return '這台已經在庫，不能重複入庫';
     if(m==='out'){ const h=p.serials.find(x=>scanKit.sameSerial(x,serial)); if(h) serial=h; }
-    l.items.push({model,serial,qty:1});
-  } else { const x=l.items.find(x=>x.model===model&&!x.serial); if(x) x.qty=Math.min(999,x.qty+(qty||1)); else l.items.push({model,serial:'',qty:qty||1}); }
+    l.items.push(Object.assign(why0(m),{model,serial,qty:1}));
+  } else { const w=why0(m), x=l.items.find(x=>x.model===model&&!x.serial&&rk(x)===rk(w)); if(x) x.qty=Math.min(999,x.qty+(qty||1)); else l.items.push(Object.assign(w,{model,serial:'',qty:qty||1})); }
   l.errs=[]; keep(m); return '';
 }
 let flT;
@@ -505,12 +520,13 @@ function renderList(m){
   let h='<div class="lh"><b>這次清單　'+n+' 台</b>'+(m==='in'&&l.kind==='進貨'?'<button class="btn t adv" data-l="cmp">'+(l.cmp?'不核對':'核對進貨單')+'</button>':'')+(n||mods.length?'<button class="btn t" data-l="clr">清空</button>':'')+'</div>';
   if(l.resv) h+='<p class="later-note">對應預訂單 '+E(l.resv)+'</p>';
   if(!mods.length) h+='<p class="emp">'+(m==='in'?(l.cmp?'先選進貨單上的商品、填應到數量，再開始掃':'還沒有商品。開相機掃，或按下面選商品'):'還沒有商品。掃要出貨的序號，或按下面選商品')+'</p>';
-  mods.forEach(md=>{ const p=P(md), it=l.items.filter(x=>x.model===md), sn=it.filter(x=>x.serial), lo=it.find(x=>!x.serial), er=(loaded&&problems(m,md))||(l.errs.find(x=>x.model===md)||{}).msg;
-    h+='<div class="it"><div class="a"><div><b>'+E(p.name)+'</b><small>'+E(sub(p))+'</small></div><span class="q">'+countOf(m,md)+' 台</span></div>';
-    if(l.cmp) h+='<div class="x">應到 <input class="ex" type="number" inputmode="numeric" min="0" max="999" data-exp="'+E(md)+'" aria-label="應到數量" value="'+(l.exp[md]==null?'':l.exp[md])+'"> '+diffTag(m,md)+'</div>';
+  mods.forEach(md=>{ const ks=[...new Set(l.items.filter(x=>x.model===md).map(rk))]; (ks.length?ks:['']).forEach((k,i,all)=>{ const p=P(md), it=l.items.filter(x=>x.model===md&&rk(x)===k), sn=it.filter(x=>x.serial), lo=it.find(x=>!x.serial), er=i===all.length-1&&((loaded&&problems(m,md))||(l.errs.find(x=>x.model===md)||{}).msg);
+    h+='<div class="it"><div class="a"><div><b>'+E(p.name)+'</b><small>'+E(sub(p))+'</small></div><span class="q">'+it.reduce((n,x)=>n+x.qty,0)+' 台</span></div>';
+    if(l.cmp&&!i) h+='<div class="x">應到 <input class="ex" type="number" inputmode="numeric" min="0" max="999" data-exp="'+E(md)+'" aria-label="應到數量" value="'+(l.exp[md]==null?'':l.exp[md])+'"> '+diffTag(m,md)+'</div>';
     if(sn.length) h+='<div class="x">'+sn.map(x=>'<span class="sn2">'+E(x.serial)+'<button data-l="del" data-m="'+E(md)+'" data-s="'+E(x.serial)+'" aria-label="移除 '+E(x.serial)+'">×</button></span>').join('')+'</div>';
-    if(lo) h+='<div class="x">不記序號 <span class="st"><button data-l="dec" data-m="'+E(md)+'" aria-label="減一">−</button><span>'+lo.qty+'</span><button data-l="inc" data-m="'+E(md)+'" aria-label="加一">＋</button></span></div>';
-    h+=(er?'<div class="er">'+E(er)+'</div>':'')+'</div>'; });
+    if(lo) h+='<div class="x">不記序號 <span class="st"><button data-l="dec" data-m="'+E(md)+'" data-r="'+E(k)+'" aria-label="減一">−</button><span>'+lo.qty+'</span><button data-l="inc" data-m="'+E(md)+'" data-r="'+E(k)+'" aria-label="加一">＋</button></span></div>';
+    if(it.length&&hasWhy(m)) h+='<button class="wr" data-l="why" data-m="'+E(md)+'" data-r="'+E(k)+'"><span>'+whyLine(it[0])+'</span><u>改原因</u></button>';
+    h+=(er?'<div class="er">'+E(er)+'</div>':'')+'</div>'; }); });
   const ge=l.errs.find(x=>!x.model); if(ge) h+='<div class="er">'+E(ge.msg)+'</div>';
   h+='<div class="row" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' 台')+'</button>':'')+'</div>';
   if(l.stuck) h+='<p class="er">剛才沒有收到回應，不確定有沒有記到。按「再送一次」就好，不會重複計算。</p>';
@@ -521,9 +537,10 @@ function listClick(m,e){
   const b=e.target.closest('[data-l]'); if(!b) return; const a=b.dataset.l, l=L[m], md=b.dataset.m;
   if(a==='go') return review(m);
   if(locked(m)) return;
+  if(a==='why') return whyForm(m,md,b.dataset.r);
   if(a==='cmp'){ l.cmp=!l.cmp; }
   else if(a==='del') l.items=l.items.filter(x=>!(x.model===md&&x.serial===b.dataset.s));
-  else if(a==='inc'||a==='dec'){ const x=l.items.find(x=>x.model===md&&!x.serial); if(x){ x.qty=Math.min(999,x.qty+(a==='inc'?1:-1)); if(x.qty<1) l.items=l.items.filter(y=>y!==x); } }
+  else if(a==='inc'||a==='dec'){ const x=l.items.find(x=>x.model===md&&!x.serial&&rk(x)===b.dataset.r); if(x){ x.qty=Math.min(999,x.qty+(a==='inc'?1:-1)); if(x.qty<1) l.items=l.items.filter(y=>y!==x); } }
   else if(a==='pick') return pick(l.cmp&&m==='in'?'進貨單上的商品':'選商品', md=>addManual(m,md), m);
   else if(a==='clr') return dlg('<h3>清空這次清單？</h3><p>清單上的 '+total(m)+' 台會拿掉，庫存不會變。</p>'+btns(['x','先不要'],['ok','清空','out']), ()=>{ L[m]=Object.assign(blank(m),{kind:l.kind}); W[m]=null; last[m]=null; keep(m); renderWork(m); renderList(m); say(m+'-msg',''); shut(); });
   l.errs=[]; keep(m); renderList(m);
@@ -559,36 +576,49 @@ function addManual(m, md){
       c.forEach(s=>add(m,md,s)); if(q) add(m,md,'',q); renderList(m); shut(); });
   }
 }
-/* 進出貨原因：大類 → 子分類。照庫存表 29 個月備註裡常見的情況分；少見的選「其他」寫備註。
-   to＝對象欄的名稱（空白就不顯示），no＝單號欄的名稱 */
-const WHY={
- out:{'出給客人':{sub:['一般出貨','先送宅配中心'],to:'客人姓名',no:'訂單號'},'回門市':{sub:['補貨','陳列','門市出貨']},'退給供應商':{sub:['退貨','退轉'],to:'供應商',no:'退貨單號'},'同業往來':{sub:['借出','調貨給同業','換貨','還給同業'],to:'同業名稱'},'移倉':{sub:['回主倉','其他倉庫'],to:'倉庫名稱'},'其他':{sub:[]}},
- in:{'供應商進貨':{sub:[],to:'供應商',no:'進貨單號'},'移倉進來':{sub:['從主倉','從門市','其他倉庫'],to:'倉庫名稱'},'同業往來':{sub:['同業還貨','跟同業調貨','換貨'],to:'同業名稱'},'其他':{sub:[]}}};
-const whyShow=w=>String(w||'').replace('｜','・');
 /* 確認後送出 */
 function review(m){
   const l=L[m]; if(l.stuck) return submit(m,null);
   if(W[m]){ toast('還有一台沒加入，請先處理或取消'); $(m+'-wk').scrollIntoView({block:'center'}); return; }
   const mods=[...new Set(l.items.map(x=>x.model))], bad=mods.map(x=>problems(m,x)&&P(x).name+'：'+problems(m,x)).filter(Boolean);
   if(bad.length) return dlg('<h3>還不能送出</h3>'+bad.map(b=>'<p class="bad">'+E(b)+'</p>').join('')+btns(['x','回去修改','p']));
-  const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], t=l.kind==='退貨'?'退貨入庫':NAME[m], W0=l.kind==='退貨'?null:WHY[m];
-  let big='', sb='';
-  const os=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+E(x)+'</option>').join('');
-  /* 左選大類、右選細項；換大類時右邊跟著換 */
-  const draw=()=>{ if(W0){ const b=$('cY').value, a=W0[b].sub; if(b!==big){ $('cZ').innerHTML=os(a,l.sub); $('cZW').hidden=!a.length; } big=b; sb=a.length?$('cZ').value:''; } const w=W0?W0[big]:{no:'訂單號'};
-    $('cToW').hidden=!w.to; $('cTl').textContent=w.to||''; $('cOW').hidden=!w.no; $('cOl').textContent=w.no||''; $('cN').placeholder=big==='其他'?'請寫是什麼情況':''; };
-  dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+mods.map(md=>'<div class="li"><div style="flex:1"><span class="lm"><i>'+E(sub(P(md)))+'</i>'+E(P(md).name)+'</span></div><b class="n">'+countOf(m,md)+' 台</b></div>').join('')
+  const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], hw=hasWhy(m), t=hw?NAME[m]:'退貨入庫';
+  const li=a=>[...new Set(a.map(x=>x.model))].map(md=>'<div class="li"><div style="flex:1"><span class="lm"><i>'+E(sub(P(md)))+'</i>'+E(P(md).name)+'</span></div><b class="n">'+a.reduce((n,x)=>n+(x.model===md?x.qty:0),0)+' 台</b></div>').join('');
+  /* 依原因分段，送出前一眼看完 */
+  dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+(hw?[...new Set(l.items.map(rk))].map(k=>{ const a=l.items.filter(x=>rk(x)===k); return '<div class="wg">'+whyLine(a[0])+'</div>'+li(a); }).join(''):li(l.items))
     +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' 台').join('、')+'。差異會寫進備註。</p>':'')
-    +(W0?'<div class="two"><div><label for="cY">原因</label><select id="cY">'+os(Object.keys(W0),l.big)+'</select></div><div id="cZW"><label for="cZ">細項</label><select id="cZ"></select></div></div>':'')+'<div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(l.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div></div><div class="two"><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div><div><label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"></div></div><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
+    +(hw?'':'<div class="two"><div><label for="cO">訂單號</label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div></div>')
+    +'<label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
     if(a!=='ok') return; const w=$('cW').value.trim(); if(!w){ say('cM','請填操作人，之後查紀錄才知道是誰',0); return $('cW').focus(); }
-    const wd=W0?W0[big]:{no:1}; if(big==='其他'&&!$('cN').value.trim()){ say('cM','選「其他」時，請在備註寫一下是什麼情況',0); return $('cN').focus(); }
-    inv.setWho(w); l.big=big||''; l.sub=sb; l.to=wd.to?$('cT').value.trim():''; l.order=wd.no?$('cO').value.trim():''; l.note=$('cN').value.trim(); l._ex=ex.map(x=>x[0].split('.')[0]+(x[1]<0?'少'+-x[1]:'多'+x[1])).join('、'); keep(m); submit(m,b); });
-  draw(); if(W0) $('cY').addEventListener('change',()=>{ const was=big; draw(); if(big!==was){ $('cT').value=''; $('cO').value=''; } say('cM',''); });
-  if(W0) $('cZ').addEventListener('change',draw);
+    inv.setWho(w); if(!hw){ l.order=$('cO').value.trim(); l.note=$('cN').value.trim(); } l._ex=ex.map(x=>x[0].split('.')[0]+(x[1]<0?'少'+-x[1]:'多'+x[1])).join('、'); keep(m); submit(m,b); });
+}
+/* 改某個家電的原因：左選大類、右選細項；同型號有多台時可以只改其中幾台 */
+function whyForm(m, md, k){
+  const l=L[m], it=l.items.filter(x=>x.model===md&&rk(x)===k), c=it[0]; if(!c) return;
+  const sn=it.filter(x=>x.serial), lo=it.find(x=>!x.serial), n=it.reduce((a,x)=>a+x.qty,0), more=l.items.length>it.length; let big='';
+  const os=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+E(x)+'</option>').join('');
+  const draw=()=>{ const b=$('cY').value, w=WHY[m][b]; if(b!==big){ $('cZ').innerHTML=os(w.sub,c.sub); $('cZW').hidden=!w.sub.length; if(big){ $('cT').value=''; $('cO').value=''; } big=b; }
+    $('cToW').hidden=!w.to; $('cTl').textContent=w.to||''; $('cOW').hidden=!w.no; $('cOl').textContent=w.no||''; $('cN').placeholder=b==='其他'?'請寫是什麼情況':''; if($('wU')) $('wU').hidden=!!($('wA')&&$('wA').checked); say('wM',''); };
+  dlg('<h3>'+E(P(md).name)+'</h3><p class="dim" style="font-size:13px;margin:0">'+E(sub(P(md)))+'・'+n+' 台</p>'
+    +'<div class="two"><div><label for="cY">原因</label><select id="cY">'+os(Object.keys(WHY[m]),c.big)+'</select></div><div id="cZW"><label for="cZ">細項</label><select id="cZ"></select></div></div><div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(c.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(c.order||'')+'"></div></div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(c.note||'')+'">'
+    +(n>1?'<div id="wU"><label>要改哪幾台</label>'+(sn.length?'<div class="cks">'+sn.map(x=>'<label><input type="checkbox" checked value="'+E(x.serial)+'">'+E(x.serial)+'</label>').join('')+'</div>':'')+(lo?'<div class="cks">不記序號的 <input id="wQ" type="number" inputmode="numeric" min="0" max="'+lo.qty+'" value="'+lo.qty+'" aria-label="不記序號的要改幾台"> 台（共 '+lo.qty+' 台）</div>':'')+'</div>':'')
+    +(more?'<label class="ck" style="border:0"><input type="checkbox" id="wA">整張清單都用這個原因</label>':'')+'<div class="msg" id="wM"></div>'+btns(['x','取消'],['ok','套用','p']), a=>{
+    if(a!=='ok') return; const w=WHY[m][big], all=!!($('wA')&&$('wA').checked), v={big,sub:w.sub.length?$('cZ').value:'',to:w.to?$('cT').value.trim():'',order:w.no?scanKit.up($('cO').value).trim():'',note:$('cN').value.trim()};
+    if(big==='其他'&&!v.note){ say('wM','選「其他」時，請在備註寫一下是什麼情況',0); return $('cN').focus(); }
+    if(all) l.items.forEach(x=>Object.assign(x,v));
+    else { const on=$('wU')?[...$('wU').querySelectorAll('input:checked')].map(i=>i.value):null, q=lo?($('wQ')?Number($('wQ').value):lo.qty):0;
+      if(lo&&!(q>=0&&q<=lo.qty&&Math.floor(q)===q)) return say('wM','台數要是 0 到 '+lo.qty+' 的整數',0);
+      if(on&&!on.length&&!q) return say('wM','請至少選一台',0);
+      sn.forEach(x=>{ if(!on||on.indexOf(x.serial)>-1) Object.assign(x,v); });
+      if(q&&q===lo.qty) Object.assign(lo,v); else if(q){ lo.qty-=q; l.items.splice(l.items.indexOf(lo)+1,0,Object.assign({},lo,v,{qty:q})); } }
+    /* 同型號、同原因、不記序號的併回一行 */
+    l.items=l.items.filter((x,i)=>{ if(x.serial) return true; const f=l.items.findIndex(y=>!y.serial&&y.model===x.model&&rk(y)===rk(x)); if(f===i) return true; l.items[f].qty=Math.min(999,l.items[f].qty+x.qty); return false; });
+    l.errs=[]; keep(m); renderList(m); shut(); });
+  draw(); $('cY').addEventListener('change',draw); if($('wA')) $('wA').addEventListener('change',draw);
 }
 function submit(m, btn){
   const l=L[m]; if(busy) return; if(!l.rid) l.rid=newRid(); keep(m); camOff();
-  send({a:'batch',type:l.kind,items:l.items,rid:l.rid,order:l.order,why:[l.big,l.sub].filter(Boolean).join('｜'),to:l.to||'',note:[l._ex&&'跟進貨單差異：'+l._ex,l.note].filter(Boolean).join('；'),resv:l.resv}, btn).then(d=>{
+  send({a:'batch',type:l.kind,items:l.items.map(x=>hasWhy(m)?{model:x.model,serial:x.serial,qty:x.qty,why:whyOf(x),to:x.to,order:x.order,note:x.note}:{model:x.model,serial:x.serial,qty:x.qty}),rid:l.rid,order:hasWhy(m)?'':l.order,note:[l._ex&&'跟進貨單差異：'+l._ex,hasWhy(m)?'':l.note].filter(Boolean).join('；'),resv:l.resv}, btn).then(d=>{
     if(!d.ok){ l.rid=''; l.stuck=false; l.errs=d.errors||[{model:'',msg:d.msg}]; keep(m); renderList(m); shut(); toast(d.msg); return load(); }
     L[m]=Object.assign(blank(m),{kind:l.kind}); last[m]=null; keep(m); renderList(m); shut(); say(m+'-msg','✔ '+d.msg+'，庫存已更新',1); toast('✔ '+d.msg,1); return load();
   }).catch(err=>{ l.stuck=true; keep(m); shut(); renderList(m); toast('沒有收到回應，請按「再送一次」'); });
@@ -636,15 +666,15 @@ let lOpen='';
 function renderLog(){
   const q=$('lq').value.trim().toUpperCase(), g=[], by={};
   S.log.forEach((x,i)=>{ const k=x.batch||'#'+i; if(!by[k]){ by[k]={k,batch:x.batch,x,rows:[]}; g.push(by[k]); } by[k].rows.push(x); });
-  const lw=$('lw').value, ws=[...new Set(g.filter(b=>b.x.why).map(b=>TY(b.x.type)+'｜'+b.x.why.split('｜')[0]))], ho='<option value="">全部原因</option>'+ws.map(w=>'<option value="'+E(w)+'"'+(w===lw?' selected':'')+'>'+E(w.replace('｜','：'))+'</option>').join(''); if($('lw')._h!==ho){ $('lw').innerHTML=ho; $('lw')._h=ho; } $('lw').hidden=ws.length<2;
-  const a=g.filter(b=>!$('lw').value||TY(b.x.type)+'｜'+String(b.x.why||'').split('｜')[0]===$('lw').value).filter(b=>!q||b.rows.some(x=>(x.model+P(x.model).name+(P(x.model).cat||'')+x.serial+x.order+x.who+(x.note||'')+whyShow(x.why)+(x.to||'')).toUpperCase().indexOf(q)>-1));
-  $('lList').innerHTML=a.length?a.map(b=>{ const x=b.x, v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'';
-    return '<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+Object.keys(c).map((m,i,all)=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(all.length>1?' <b class="n">'+(x.type==='盤點調整'&&c[m]>0?'+':'')+c[m]+'</b> 台':'')+'</span>').join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+(x.why||x.to?'<small class="wy">'+E(whyShow(x.why)+(x.to?'　'+x.to:''))+'</small>':'')+'<small>'+E(x.t)+'・'+E(x.who)+(x.order?'・'+E(x.order):'')+'</small></button>'
-      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'不記序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+(x.note?'<div>備註：'+E(x.note)+'</div>':'')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join(''):'<p class="emp">'+(q?'找不到符合的紀錄':loaded?'還沒有紀錄':'讀取中…')+'</p>';
+  const lw=$('lw').value, ws=[...new Set([].concat(...g.map(b=>b.rows)).filter(x=>x.why).map(x=>TY(x.type)+'｜'+x.why.split('｜')[0]))], ho='<option value="">全部原因</option>'+ws.map(w=>'<option value="'+E(w)+'"'+(w===lw?' selected':'')+'>'+E(w.replace('｜','：'))+'</option>').join(''); if($('lw')._h!==ho){ $('lw').innerHTML=ho; $('lw')._h=ho; } $('lw').hidden=ws.length<2;
+  const a=g.filter(b=>!$('lw').value||b.rows.some(x=>TY(x.type)+'｜'+String(x.why||'').split('｜')[0]===$('lw').value)).filter(b=>!q||b.rows.some(x=>(x.model+P(x.model).name+(P(x.model).cat||'')+x.serial+x.order+x.who+(x.note||'')+whyShow(x.why)+(x.to||'')).toUpperCase().indexOf(q)>-1));
+  $('lList').innerHTML=a.length?a.map(b=>{ const x=b.x, v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'', kk=r=>[r.why,r.to,r.order].join('\u0001'), gs=[...new Set(b.rows.map(kk))].map(k=>b.rows.filter(r=>kk(r)===k));
+    return '<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> 台':'')+'</span>').join('')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
+      +(open?'<div class="ld">'+b.rows.map(r=>'<div>'+(Object.keys(c).length>1?E(P(r.model).name)+'　':'')+(r.serial?'序號 <span class="n">'+E(r.serial)+'</span>':'不記序號 '+r.qty+' 台')+'</div>').join('')+(x.resv?'<div>預訂單 '+E(x.resv)+'</div>':'')+[...new Set(b.rows.map(r=>r.note).filter(Boolean))].map(t=>'<div>備註：'+E(t)+'</div>').join('')+(b.batch&&!v?'<button class="btn sm" style="margin-top:8px" data-void="'+E(b.batch)+'">作廢這一筆</button>':'')+'</div>':''); }).join(''):'<p class="emp">'+(q?'找不到符合的紀錄':loaded?'還沒有紀錄':'讀取中…')+'</p>';
 }
 $('lq').addEventListener('input', renderLog); $('lw').addEventListener('change', renderLog);
 $('lList').addEventListener('click', e=>{ const v=e.target.closest('[data-void]'), b=e.target.closest('[data-b]');
-  if(v) return dlg('<h3>作廢這一筆？</h3><p>庫存會回到這筆之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
+  if(v) return dlg('<h3>作廢這一筆？</h3><p>這一筆的所有商品會一起作廢，庫存回到之前的數量。紀錄會留著，標成「已作廢」。</p><div class="msg" id="vM"></div>'+btns(['x','先不要'],['ok','作廢','out']), (a,bt)=>{ if(a==='ok') send({a:'void',batch:v.dataset.void},bt).then(d=>{ if(!d.ok) return say('vM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('vM',neterr(err),0)); });
   if(b){ lOpen=lOpen===b.dataset.b?'':b.dataset.b; renderLog(); } });
 
 /* 預訂 */

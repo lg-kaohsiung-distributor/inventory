@@ -106,7 +106,11 @@ function checkBatch(stock, resvs, p) {
         loose[r.model] = (loose[r.model] || 0) + q;
       }
     }
-    rows.push({ model: r.model, qty: q, serial: sn });
+    /* 原因、對象、單號、備註：每一台可以不同；沒有寫就用整批共用的 */
+    var own = function (k) { return String((it[k] == null ? p[k] : it[k]) || '').trim(); }, why = own('why'), note = own('note');
+    if (/^其他/.test(why) && !note) return bad(it, '原因選「其他」時，請在備註寫一下是什麼情況');
+    if (it.note != null && p.note) note = [note, String(p.note)].filter(String).join('；');
+    rows.push({ model: r.model, qty: q, serial: sn, why: why, to: own('to'), order: own('order'), note: note });
   });
   if (out) {
     var v = null;
@@ -359,10 +363,9 @@ function doPost(e) {
       }
       var c = checkBatch(d.stock, d.resvs, p);
       if (c.errors.length) return out_({ ok: false, msg: c.errors[0].msg, errors: c.errors });
-      if (/^其他/.test(String(p.why || '')) && !String(p.note || '').trim()) return out_({ ok: false, msg: '原因選「其他」時，請在備註寫一下是什麼情況' });
       if (p.test) return out_({ ok: true, test: true });
       var n = 0, rs = p.type === '銷貨' ? String(p.resv || '') : '';
-      append_('異動', c.rows.map(function (x) { n += x.qty; return [now, String(p.type), x.model, x.qty, x.serial, clean(up_(p.order), 30), clean(rs, 20), who, clean(p.note, 100), rid, '', clean(p.why, 30), clean(p.to, 40)]; }), [3, 5, 6, 13]);
+      append_('異動', c.rows.map(function (x) { n += x.qty; return [now, String(p.type), x.model, x.qty, x.serial, clean(up_(x.order), 30), clean(rs, 20), who, clean(x.note, 100), rid, '', clean(x.why, 30), clean(x.to, 40)]; }), [3, 5, 6, 13]);
       if (rs) setResv_(rs, '已出貨', now);
       health_('write');
       return out_({ ok: true, n: n, msg: (p.type === '銷貨' ? '出貨' : p.type) + '完成，共 ' + n + ' 台' });
