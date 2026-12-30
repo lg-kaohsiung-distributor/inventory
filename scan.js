@@ -27,6 +27,8 @@ window.scanKit = (function () {
     var c = up(raw).replace(/^(S\/?N(O\.?)?|製造號碼)\s*[:：.]\s*/, ''), p, m;
     if (!c || /:\/\//.test(c) || !/^[\x20-\x7e]+$/.test(c)) return null;
     if ((p = byCode(ps, c)) || (p = byModel(ps, c))) return { model: p.model };
+    if ((p = bySerial(ps, c))) return { model: p.model, serial: c, lg: LG.test(c), inStock: true };   /* 已登記的序號，什麼格式都認 */
+    if (/^\d{3}[A-Z]-[0-9A-Z]{4,6}-\d{4}$/.test(c)) return { serial: c, lg: false };               /* 東元電視 604T-65QU1-0102 */
     m = /^([0-9A-Z][0-9A-Z.\-_\/]{2,38})[;,|\s]+([0-9A-Z]{6,25})$/.exec(c);         /* YDC-FR50;67UC08058 */
     if (m) { p = byCode(ps, m[1]) || byModel(ps, m[1]); return p ? { model: p.model, serial: m[2] } : { newModel: m[1], serial: m[2] }; }
     if (isEan(c)) return { ean: c };
@@ -36,7 +38,7 @@ window.scanKit = (function () {
       var o = { serial: m[2] + '****' + m[3], lg: true }; if (p) o.model = p.model; return o;
     }
     if (/^[0-9A-Z*]{6,25}$/.test(c) && /\d/.test(c)) {
-      p = bySerial(ps, c); var r = { serial: c, lg: LG.test(c) }; if (p) { r.model = p.model; r.inStock = true; } return r;
+      return { serial: c, lg: LG.test(c) };
     }
     if (/^[0-9A-Z]{2,}-[0-9A-Z.\-]{3,30}$/.test(c) && /\d/.test(c)) return { newModel: c };
     return null;

@@ -32,7 +32,7 @@ function calcStock(products, moves, resvs) {
     var q = Number(x.qty) || 0;
     if (x.type === '進貨' || x.type === '退貨') { r.on += q; if (x.serial) r.serials.push(String(x.serial)); }
     else if (x.type === '銷貨') { r.on -= q; if (x.serial) { var i = r.serials.indexOf(String(x.serial)); if (i > -1) r.serials.splice(i, 1); } }
-    else if (x.type === '盤點調整') { r.on += q; if (q < 0 && x.serial) { var j = r.serials.indexOf(String(x.serial)); if (j > -1) r.serials.splice(j, 1); } }
+    else if (x.type === '盤點調整') { r.on += q; if (q > 0 && x.serial) r.serials.push(String(x.serial)); if (q < 0 && x.serial) { var j = r.serials.indexOf(String(x.serial)); if (j > -1) r.serials.splice(j, 1); } }
   });
   resvs.forEach(function (x) { if (x.status === '保留中' && m[x.model]) m[x.model].rs += Number(x.qty) || 0; });
   return Object.keys(m).map(function (k) { var r = m[k]; r.av = r.on - r.rs; r.low = r.safe > 0 && r.av <= r.safe; return r; });
@@ -463,7 +463,12 @@ function upgrade_(needLock) {
     });
     append_('商品', CLIENT_STOCK.map(function (r) { return [r[0], r[1], r[2], 0, r[3]]; }), [1, 2, 5]);
     var t0 = new Date(), open = CLIENT_STOCK.filter(function (r) { return r[4]; });
-    append_('異動', open.map(function (r) { return [t0, '盤點調整', r[0], r[4], '', '', '', '系統匯入', '期初數量（12/15 庫存表）', 'opening', '']; }), [3, 5]);
+    var row = function (m, q, s) { return [t0, '盤點調整', m, q, s, '', '', '系統匯入', '期初數量（12/15 庫存表）', 'opening', '']; }, all = [];
+    open.forEach(function (r) {
+      var sn = r[5] || []; sn.forEach(function (s) { all.push(row(r[0], 1, s)); });
+      if (r[4] > sn.length) all.push(row(r[0], r[4] - sn.length, ''));
+    });
+    append_('異動', all, [3, 5]);
     SpreadsheetApp.flush();
     pr.setProperty('SCHEMA', '2');
     return;
