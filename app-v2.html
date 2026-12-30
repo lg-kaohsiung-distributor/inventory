@@ -74,7 +74,7 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .no-resv .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:99px;padding:8px 16px;font-size:13px;z-index:9;max-width:90vw;display:none}
 /* 庫存狀況 */
-.shd{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}.shd h2{margin:0;flex:1}.upd{font-size:12px;color:var(--mute)}
+.shd{display:flex;align-items:center;gap:8px;margin:2px 2px 10px}.shd h2{margin:0;flex:1}.upd i{font-style:normal}.upd{font-size:12px;color:var(--mute)}
 .btn.sm{min-height:32px;padding:3px 12px;font-size:13px;font-weight:500}
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .sum button{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:10px 12px;text-align:left;box-shadow:var(--shadow)}
@@ -150,8 +150,16 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .sum em,.sr .av em{font-style:normal;font-size:12px;font-weight:400;color:var(--mute);margin-left:2px}.sr .av small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;font-weight:400}.mo{width:100%;margin-top:8px}
 @media(max-width:359px){#sUpd,.cg small em{display:none}}
 @media(max-width:759px){.rk .its{grid-template-columns:minmax(0,1fr)!important}}
-.sk{margin:12px 0 2px;font-size:14px;font-weight:600}.sf{align-items:center;gap:10px}.sf .sx{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere;color:inherit}.sf .sx b{display:block;font-size:15px;font-weight:600}.sf .sx small{font-size:12px;color:var(--mute)}.sf span{font-size:12px;color:var(--mute)}.sf input{flex:0 0 72px;width:72px;padding:8px 6px;text-align:center;-moz-appearance:textfield}.sf input::-webkit-inner-spin-button{-webkit-appearance:none}.sm{background:var(--sunk);border-radius:12px;padding:2px 10px 2px 14px;margin:0 0 8px}.sm .sx b{font-size:14px;font-weight:500}
-#sB{margin-top:6px}.sfb{position:sticky;bottom:-22px;background:var(--surface);padding:1px 0 22px}.sfb .row{margin-top:8px!important}.sfb button:disabled{opacity:.45}
+.gb{display:flex}
+/* 手機：按得到、看得到。確認鈕固定在最下面，小按鈕放大，上方收窄 */
+@media(max-width:759px){
+ header{padding:calc(env(safe-area-inset-top) + 7px) 16px 7px}.brand>span:last-child{display:flex;flex-direction:row-reverse;align-items:center;gap:8px}.brand-n{font-size:0;letter-spacing:0}.demotag{margin:0}
+ main{padding-top:8px}.ib{width:40px;height:40px;font-size:15px}.btn.sm,.tgl{min-height:40px}.btn.t{min-height:42px;min-width:44px}.det .btn{min-height:44px;font-size:14px}.wk .btn{min-height:44px;font-size:14px}
+ .sn2 button{width:40px;height:40px;font-size:18px}.st button{width:44px;height:42px}.bc{gap:2px}.bc button{min-width:36px;min-height:44px;font-size:14px}.bc b{font-size:15px;padding-left:4px}.wk{scroll-margin-bottom:84px}.shd{gap:8px}.shd h2{white-space:nowrap}.upd i{display:none}nav .td{font-size:10px}
+ .mini small{height:1.5em;overflow:hidden}.sum.mini button{min-height:0}
+ .gb{position:fixed;left:0;right:0;bottom:calc(63px + env(safe-area-inset-bottom));z-index:3;margin:0!important;padding:8px 16px;background:var(--bg);border-top:1px solid var(--line)}
+ #in-list:has(.gb),#out-list:has(.gb){margin-bottom:72px}
+}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .sum{gap:6px;margin-bottom:10px}.sum button{padding:9px 10px;min-height:62px}.sum button.on{padding:8px 9px}.sum small{display:block;white-space:nowrap}.sum b{font-size:21px}.cg small em{font-style:normal;font-weight:500;color:var(--mute)}
 @media(min-width:760px){.sum{gap:10px}.sum button{padding:12px 16px}.sum button.on{padding:11px 15px}.sum b{font-size:26px}}
@@ -329,7 +337,7 @@ const who = () => inv.who() || '未填名字';
 
 /* 讀資料 */
 function load(){
-  return inv.get({a:'state'}).then(d=>{ if(d.need==='code'){ askCode(); throw new Error(d.msg); } if(!d.ok) throw new Error(d.msg); S=d; loaded=true; renderAll(); const _d=new Date(); $('sUpd').textContent='更新於 '+('0'+_d.getHours()).slice(-2)+':'+('0'+_d.getMinutes()).slice(-2); }).catch(()=>{ $('sUpd').textContent='更新失敗'; if(!loaded) $('sList').innerHTML='<div class="grp"><p class="emp">讀不到庫存，請確認網路後按「重新整理」</p></div>'; else toast('更新失敗，畫面是上次的資料'); });
+  return inv.get({a:'state'}).then(d=>{ if(d.need==='code'){ askCode(); throw new Error(d.msg); } if(!d.ok) throw new Error(d.msg); S=d; loaded=true; renderAll(); const _d=new Date(); $('sUpd').innerHTML='<i>更新於 </i>'+('0'+_d.getHours()).slice(-2)+':'+('0'+_d.getMinutes()).slice(-2); }).catch(()=>{ $('sUpd').textContent='更新失敗'; if(!loaded) $('sList').innerHTML='<div class="grp"><p class="emp">讀不到庫存，請確認網路後按「重新整理」</p></div>'; else toast('更新失敗，畫面是上次的資料'); });
 }
 function opts(sel, keep){ const v=$(sel).value; $(sel).innerHTML=S.stock.map(s=>'<option value="'+E(s.model)+'">'+E(s.name)+'｜可賣 '+s.av+'</option>').join(''); if(keep&&v) $(sel).value=v; }
 function renderAll(){
@@ -372,7 +380,7 @@ const tiles=(ps,at,f)=>'<div class="cg">'+bigs(ps).map(g=>{ const m=f?g.ps.filte
 const hit=(x,q)=>(x.model+' '+x.name+' '+(x.cat||'')+' '+(x.codes||[]).join(' ')+' '+x.serials.join(' ')+' '+(x.note||'')).toUpperCase().indexOf(q)>-1;
 function renderStock(){
   const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock, sum=sumOf;
-const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f="'+k+'" class="'+(sF===k?'on':'')+'" aria-pressed="'+(sF===k)+'"><b class="n">'+v+'</b><small>'+t+'</small></button>'; const g=k=>ps.filter(FT[k]), u=(v,t)=>v+'<em>'+t+'</em>', on=sum(ps,'on'), sl=sum(g('slow'),'on'), set=ps.some(x=>x.safe>0); $('sSum').innerHTML=c('has',u(on,US(g('has'))),'總數<br>'+n('has')+' 款')+c('low',u(n('low'),'款'),'低於安全庫存<br>'+(set?'已設定 '+ps.filter(x=>x.safe>0).length+' 款':'還沒設定'))+c('slow',u(sl,US(g('slow'))),'閒置過久<br>'+(on?'占總數 '+Math.round(sl/on*100)+'%':'0 款')); };
+const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f="'+k+'" class="'+(sF===k?'on':'')+'" aria-pressed="'+(sF===k)+'"><b class="n">'+v+'</b><small>'+t+'</small></button>'; const g=k=>ps.filter(FT[k]), u=(v,t)=>v+'<em>'+t+'</em>', on=sum(ps,'on'), sl=sum(g('slow'),'on'), set=ps.some(x=>x.safe>0); $('sSum').classList.toggle('mini',!!(sBig||$('sq').value)); $('sSum').innerHTML=c('has',u(on,US(g('has'))),'總數<br>'+n('has')+' 款')+c('low',u(n('low'),'款'),'低於安全庫存<br>'+(set?'已設定 '+ps.filter(x=>x.safe>0).length+' 款':'還沒設定'))+c('slow',u(sl,US(g('slow'))),'閒置過久<br>'+(on?'占總數 '+Math.round(sl/on*100)+'%':'0 款')); };
   if(!all.length){ $('sNav').innerHTML=''; $('sList').innerHTML='<div class="grp"><p class="emp">'+(loaded?'還沒有商品資料':'讀取中…')+'</p></div>'; return; }
   /* 一層層點：大類 →（品類超過 12 個時先選品牌）→ 庫存表品類 → 型號。6 個型號以內就直接列出，不多一層；搜尋隨時找全部（含 0 台） */
   const kd=x=>cp(x).kind||cp(x).big, lab=x=>{ const k=kd(x), b=cp(x).br; return !b||k.indexOf(b)===0?k:b+' '+k; };
@@ -381,13 +389,13 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
     return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+(open?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+(x.name.toUpperCase().indexOf(x.model)===0?'':'<small>'+E(x.model)+'</small>')+(tag?'<small>'+E(lab(x))+'</small>':'')+(x.note?'<small class="hn">有備註</small>':'')+(MORE?'<small>現有 '+x.on+(rv?'・已預訂 '+x.rs:'')+'・安全 '+x.safe+'</small>':'')+'</span>'
      +'<span class="av"><b>'+x.av+'</b></span></button>'+(open?detail(x):''); };
   /* 排行：先列 8 個，其他按了才展開 */
-  const rank=ps=>{ const r=RK[sF], l=ps.filter(FT[sF]).sort(r[2]), s=sAll?l:l.slice(0,8); return '<p class="sh">'+r[0]+' '+l.length+' 款<span>'+(sF==='low'?'<button class="tgl" data-safe>設定安全庫存</button>':r[1])+'</span></p>'+(l.length?box(s.map(x=>{ const o=sOpen===x.model; return '<button class="sr'+(o?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+o+'"><span class="nm"><b>'+E(x.name)+'</b><small>'+E(lab(x))+'・'+(sF==='slow'?lastT(x):'安全庫存 '+x.safe+' '+UN(x))+'</small></span><span class="av"><b>'+x.on+'<em>'+UN(x)+'</em></b></span></button>'+(o?detail(x):''); }).join(''))+(l.length>8?'<button class="btn mo" data-more>'+(sAll?'只看前 8 款':'看全部 '+l.length+' 款')+'</button>':''):emp(sF==='low'&&!ps.some(x=>x.safe>0)?'還沒有設定安全庫存。<br>設定後，低於數量的會自動列在這裡。':'目前沒有')); };
+  const rank=ps=>{ const r=RK[sF], l=ps.filter(FT[sF]).sort(r[2]), s=sAll?l:l.slice(0,8); return '<p class="sh">'+r[0]+' '+l.length+' 款<span>'+r[1]+'</span></p>'+(l.length?box(s.map(x=>{ const o=sOpen===x.model; return '<button class="sr'+(o?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+o+'"><span class="nm"><b>'+E(x.name)+'</b><small>'+E(lab(x))+'・'+(sF==='slow'?lastT(x):'安全庫存 '+x.safe+' '+UN(x))+'</small></span><span class="av"><b>'+x.on+'<em>'+UN(x)+'</em></b></span></button>'+(o?detail(x):''); }).join(''))+(l.length>8?'<button class="btn mo" data-more>'+(sAll?'只看前 8 款':'看全部 '+l.length+' 款')+'</button>':''):emp(sF==='low'&&!ps.some(x=>x.safe>0)?'還沒有設定安全庫存。<br>點進商品，按「安全庫存」旁的「設定」，低於數量的會自動列在這裡。'+(sBig?'<br><button class="btn sm" data-go style="margin-top:8px">看'+E(sBig)+'的商品</button>':''):'目前沒有')); };
   const tg=n=>'<button class="tgl" data-n="all" aria-pressed="'+(sF==='all')+'">'+(sF==='all'?'✓ ':'')+'含沒庫存的</button>';
   const box=h=>'<div class="grp"><div class="its">'+h+'</div></div>', emp=t=>'<div class="grp"><p class="emp">'+t+'</p></div>';
   $('sList').classList.remove('rk');
   if(q){ cards(all); const l=all.filter(x=>hit(x,q)); return draw('<div class="bc"><b>找到 '+l.length+' 項</b><button data-n="clr">清除搜尋</button></div>', l.length?box(l.map(x=>row(x,1)).join('')):emp('找不到符合的商品')); }
   const inBig=all.filter(x=>cp(x).big===sBig); cards(all); if(!inBig.length) sBig=sBr=sKind='';
-  const by0='<p class="sh">依種類看'+(RK[sF]?'':tg())+'</p>'+tiles(all,'big',FT[sF]);
+  const by0='<p class="sh">'+(sF==='low'?'到商品裡設定<span>先選種類</span>':'依種類看'+(RK[sF]?'':tg()))+'</p>'+tiles(all,'big',FT[sF==='low'?'all':sF]);
   $('sList').classList.toggle('rk',!!RK[sF]);
   if(!sBig) return RK[sF]?draw('',rank(all)+by0):draw(by0,'');
   const brd=x=>cp(x).br||'其他品牌'; if(sBr&&!inBig.some(x=>brd(x)===sBr)) sBr='';
@@ -395,7 +403,7 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
   if(sKind&&!inBig.some(x=>lab(x)===sKind)) sKind='';
   const pool=inBig.filter(x=>(!sBr||brd(x)===sBr)&&(!sKind||lab(x)===sKind)), some=pool.some(FT[sF]), list=pool.filter(x=>FT[sF](x)||(!some&&sF==='has')), ks=[...new Set(list.map(lab))], bs=[...new Set(list.map(brd))];
   const many=!sKind&&ks.length>1&&list.length>6, by=many&&!sBr&&bs.length>1&&ks.length>12?'br':many?'kd':'';
-  const cr=[['home','全部'],['big',sBig]].concat(sBr?[['br',sBr]]:[],sKind?[['',sKind]]:[]), last=cr.length-1;
+  const cr=[['home','全部'],['big',sBig]].concat(sBr?[['br',sBr]]:[],sKind?[['',sBr&&sKind.indexOf(sBr+' ')===0?sKind.slice(sBr.length+1):sKind]]:[]), last=cr.length-1;
   const nav='<div class="bc">'+cr.map((c,i)=>i===last?'<b>'+E(c[1])+'</b>':'<button data-n="'+c[0]+'">'+E(c[1])+'</button><i>›</i>').join('')+(some&&pool.some(x=>x.on<=0)?tg():'')+'</div>'
     +(some?'':'<div class="bs"><span>目前沒有庫存，列出全部型號</span></div>'); cards(pool);
   const f=by==='br'?brd:lab;
@@ -408,7 +416,7 @@ addEventListener('popstate',e=>{ const t=e.state||{}; sBig=t.b||''; sBr=t.r||'';
 $('sSum').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; sF=b.dataset.f; sAll=false; sOpen=''; $('sq').value=''; renderStock(); });
 $('sNav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(d.big!=null) drill(d.big); if(d.n==='all'){ sF=sF==='all'?'has':'all'; sOpen=''; renderStock(); } if(d.n==='home') drill(''); if(d.n==='big') drill(sBig); if(d.n==='br') drill(sBig,sBr); if(d.n==='clr'){ $('sq').value=''; sOpen=''; renderStock(); } });
-$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g) return drill(g.dataset.big); if(e.target.closest('[data-safe]')) return safeForm(sBig); if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); });
+$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g){ if(sF==='low') sF='all'; return drill(g.dataset.big); } if(e.target.closest('[data-go]')){ sF='all'; return renderStock(); } if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); const o=sOpen&&$('sList').querySelector('.sr.op'); if(o&&innerWidth<760) o.scrollIntoView({block:'start'}); });
 $('sRe').onclick=()=>{ $('sUpd').textContent='更新中…'; load(); };
 
 /* 測試密碼 */
@@ -583,7 +591,7 @@ function renderList(m){
     if(it.length&&hasWhy(m)) h+='<button class="wr" data-l="why" data-m="'+E(md)+'" data-r="'+E(k)+'"><span>'+whyLine(it[0])+'</span><u>改原因</u></button>';
     h+=(er?'<div class="er">'+E(er)+'</div>':'')+'</div>'; }); });
   const ge=l.errs.find(x=>!x.model); if(ge) h+='<div class="er">'+E(ge.msg)+'</div>';
-  h+='<div class="row" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' '+UL(m)+'')+'</button>':'')+'</div>';
+  h+='<div class="row'+(n?' gb':'')+'" style="margin-top:12px"><button class="btn" data-l="pick">選商品</button>'+(n?'<button class="btn p" style="flex:2" data-l="go">'+(l.stuck?'再送一次':'確認'+(l.kind==='退貨'?'退貨入庫':NAME[m])+' '+n+' '+UL(m)+'')+'</button>':'')+'</div>';
   if(l.stuck) h+='<p class="er">剛才沒有收到回應，不確定有沒有記到。按「再送一次」就好，不會重複計算。</p>';
   el.innerHTML=h;
 }
@@ -690,17 +698,16 @@ function shipResv(r){
 /* ---------- 商品：明細、新增、修改、盤點 ---------- */
 function detail(x){
   const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
-  return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' '+UN(x)+'：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+UN(x)+'沒有登記序號':''):(x.on?x.on+' '+UN(x)+'都沒有登記序號，只記數量。':'目前沒有庫存。'))
+  return '<div class="det"><div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div><div style="margin-top:10px">'+(x.serials.length?'在庫序號 '+x.serials.length+' '+UN(x)+'：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+UN(x)+'沒有登記序號':''):(x.on?x.on+' '+UN(x)+'都沒有登記序號，只記數量。':'目前沒有庫存。'))+'</div>'
     +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' '+UN(x)+'・'+lastT(x)+'</div><div style="margin-top:6px">安全庫存 '+(x.safe?x.safe+' '+UN(x):'還沒設定')+'　<button class="btn t" data-d="safe" data-m="'+E(x.model)+'">'+(x.safe?'修改':'設定')+'</button></div>'
     +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' '+UN(x)+'').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
-    +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'
-    +'<div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div></div>';
+    +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'+'</div>';
 }
 $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const a=b.dataset.d, md=b.dataset.m;
   if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } addManual(a,md); }
   if(a==='log'){ $('lq').value=md; $('lw').value=''; lAuto=false; lY=lM=''; renderLog(); location.hash='log'; }
   if(a==='edit') prodForm(Object.assign({edit:true},P(md)));
-  if(a==='count') count(md); if(a==='note') noteForm(md); if(a==='safe') safeForm('',md);
+  if(a==='count') count(md); if(a==='note') noteForm(md); if(a==='safe') safeForm(md);
 });
 $('addP').onclick=()=>prodForm({});
 /* ---------- Excel 匯入／匯出 ---------- */
@@ -731,30 +738,11 @@ function prodForm(p, cb){
     if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:[$('pC').value,$('pBr').value.trim().replace(/｜/g,' '),$('pK').value.trim().replace(/｜/g,' ')].join('｜').replace(/｜+$/,''),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
     send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
 }
-/* 設定安全庫存：大類 → 品類（可整組設同一個數量）→ 個別型號。先列近 3 個月有出貨的，其他勾了才列 */
-function safeForm(big, one){
-  const V={}, val=x=>V[x.model]==null?x.safe||0:V[x.model], ok=v=>v>=0&&v<=999&&Math.floor(v)===v; let all=false, kd='';
-  const src=()=>S.stock.filter(x=>one?x.model===one:all||x.safe>0||x.o90>0), chg=()=>Object.keys(V).filter(m=>V[m]!==(P(m).safe||0));
-  const num=(at,v,ph,lb)=>'<input type="number" inputmode="numeric" min="0" max="999" '+at+' value="'+v+'" placeholder="'+ph+'" aria-label="'+E(lb)+'">';
-  const line=x=>'<div class="li sf"><div class="sx"><b>'+E(x.name)+'</b><small>現有 '+x.on+' '+UN(x)+'・近 3 個月出 '+(x.o90||0)+' '+UN(x)+'</small></div>'+num('data-s0="'+E(x.model)+'"',val(x),'0',x.name+' 安全庫存')+'</div>';
-  const same=a=>a.every(x=>val(x)===val(a[0]))?val(a[0]):'', foot=()=>{ const n=chg().length, b=$('db').querySelector('[data-a=ok]'); b.textContent=n?'儲存 '+n+' 款':'儲存'; b.disabled=!n; };
-  const draw=()=>{ const ps=src(); let h='';
-    if(one) h=ps.map(x=>'<p class="sk">'+E(sub(x))+'</p>'+line(x)).join('');
-    else if(!big) h='<p class="sk">先選種類</p><div class="cg">'+bigs(ps).map(g=>{ const n=g.ps.filter(x=>val(x)>0).length; return '<button data-sb="'+E(g.b)+'"><i>'+icon(g.b)+'</i><b>'+E(g.b)+'</b><small>'+(n?'已設 '+n+'<em>／'+g.ps.length+' 款</em>':'<em>'+g.ps.length+' 款</em>')+'</small></button>'; }).join('')+'</div>';
-    else { const a=ps.filter(x=>cp(x).big===big), ks=[...new Set(a.map(sub))]; if(ks.length===1) kd=ks[0];
-      h='<div class="bc"><button data-sb="">全部種類</button><i>›</i><b>'+E(big)+'</b></div>'+(a.length?ks.map(k=>{ const g=a.filter(x=>sub(x)===k), o=kd===k; return '<div class="sg'+(o?' on':'')+'"><div class="li sf"><button class="sx" data-sk="'+E(k)+'" aria-expanded="'+o+'"><b>'+E(k)+'</b><small>'+g.length+' 款・'+(o?'收起':'看型號')+'</small></button><span>整組</span>'+num('data-sg="'+E(k)+'"',same(g),'不同',k+' 整組安全庫存')+'</div>'+(o?'<div class="sm">'+g.map(line).join('')+'</div>':'')+'</div>'; }).join(''):'<p class="emp">這一類近 3 個月沒有出貨</p>'); }
-    $('sB').innerHTML=h; foot(); };
-  dlg('<h3>設定安全庫存</h3><p class="dim" style="font-size:13px;margin:0">現有低於這個數量就會提醒，填 0 不提醒。</p><div id="sB"></div>'+(one?'':'<label class="ck" style="border:0"><input type="checkbox" id="sA">也列出近 3 個月沒出貨的</label>')+'<div class="sfb"><div class="msg" id="sM"></div>'+btns(['x','取消'],['ok','儲存','p'])+'</div>', (k,b)=>{
-    if(k!=='ok') return; const bad=chg().filter(m=>!ok(V[m])); if(bad.length) return say('sM',P(bad[0]).name+'：安全庫存要是 0 到 999 的整數',0);
-    const rows=chg().map((m,i)=>({n:i+1,model:m,safe:String(V[m])})); if(!rows.length) return shut();
-    send({a:'import',rid:newRid(),rows},b).then(d=>{ if(!d.ok) return say('sM',d.plan&&d.plan.errors[0]?d.plan.errors[0].msg:d.msg,0); shut(); toast('✔ 已設定 '+rows.length+' 款安全庫存',1); return load(); }).catch(err=>say('sM',neterr(err),0)); });
-  $('sB').addEventListener('click',e=>{ const b=e.target.closest('[data-sb],[data-sk]'); if(!b) return; if(b.dataset.sb!=null){ big=b.dataset.sb; kd=''; } else kd=kd===b.dataset.sk?'':b.dataset.sk; draw(); });
-  $('sB').addEventListener('input',e=>{ const d=e.target.dataset, v=e.target.value===''?0:Number(e.target.value); say('sM','');
-    if(d.s0) V[d.s0]=v; else if(d.sg&&e.target.value!==''){ src().filter(x=>cp(x).big===big&&sub(x)===d.sg).forEach(x=>{ V[x.model]=v; const i=[...$('sB').querySelectorAll('[data-s0]')].find(y=>y.dataset.s0===x.model); if(i) i.value=v; }); }
-    if(d.s0&&!one){ const x=P(d.s0), g=src().filter(y=>cp(y).big===big&&sub(y)===sub(x)), i=[...$('sB').querySelectorAll('[data-sg]')].find(y=>y.dataset.sg===sub(x)); if(i) i.value=same(g); } foot(); });
-  $('sB').addEventListener('focusin',e=>{ if(e.target.matches('input')) e.target.select(); });
-  if($('sA')) $('sA').onchange=()=>{ all=$('sA').checked; draw(); };
-  draw();
+function safeForm(md){
+  const p=P(md);
+  dlg('<h3>安全庫存　'+E(p.name)+'</h3><p class="dim" style="font-size:13px;margin:0">'+E(sub(p))+'・現有 '+p.on+' '+UN(p)+'・近 3 個月出 '+(p.o90||0)+' '+UN(p)+'</p><label for="sV">現有低於多少'+UN(p)+'要提醒（0 是不提醒）</label><input id="sV" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe||0)+'"><div class="msg" id="sM"></div>'+btns(['x','取消'],['ok','儲存','p']), (a,b)=>{
+    if(a!=='ok') return; const v=$('sV').value===''?0:Number($('sV').value); if(!(v>=0&&v<=999&&Math.floor(v)===v)) return say('sM','要是 0 到 999 的整數',0); if(v===(p.safe||0)) return shut();
+    send({a:'import',rid:newRid(),rows:[{n:1,model:md,safe:String(v)}]},b).then(d=>{ if(!d.ok) return say('sM',d.plan&&d.plan.errors[0]?d.plan.errors[0].msg:d.msg,0); shut(); toast('✔ 安全庫存已儲存',1); return load(); }).catch(err=>say('sM',neterr(err),0)); });
 }
 function noteForm(md){
   const p=P(md), old=p.note||'';
