@@ -572,17 +572,19 @@ function review(m){
   const mods=[...new Set(l.items.map(x=>x.model))], bad=mods.map(x=>problems(m,x)&&P(x).name+'：'+problems(m,x)).filter(Boolean);
   if(bad.length) return dlg('<h3>還不能送出</h3>'+bad.map(b=>'<p class="bad">'+E(b)+'</p>').join('')+btns(['x','回去修改','p']));
   const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], t=l.kind==='退貨'?'退貨入庫':NAME[m], W0=l.kind==='退貨'?null:WHY[m];
-  const opt=W0?[].concat(...Object.keys(W0).map(b=>W0[b].sub.length?W0[b].sub.map(x=>[b,x]):[[b,'']])):[];
   let big='', sb='';
-  const draw=()=>{ if(W0){ const o=opt[$('cY').selectedIndex]; big=o[0]; sb=o[1]; } const w=W0?W0[big]:{no:'訂單號'};
+  const os=(a,v)=>a.map(x=>'<option'+(x===v?' selected':'')+'>'+E(x)+'</option>').join('');
+  /* 左選大類、右選細項；換大類時右邊跟著換 */
+  const draw=()=>{ if(W0){ const b=$('cY').value, a=W0[b].sub; if(b!==big){ $('cZ').innerHTML=os(a,l.sub); $('cZW').hidden=!a.length; } big=b; sb=a.length?$('cZ').value:''; } const w=W0?W0[big]:{no:'訂單號'};
     $('cToW').hidden=!w.to; $('cTl').textContent=w.to||''; $('cOW').hidden=!w.no; $('cOl').textContent=w.no||''; $('cN').placeholder=big==='其他'?'請寫是什麼情況':''; };
   dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+mods.map(md=>'<div class="li"><div style="flex:1">'+E(P(md).name)+'</div><b class="n">'+countOf(m,md)+' 台</b></div>').join('')
     +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' 台').join('、')+'。差異會寫進備註。</p>':'')
-    +(W0?'<label for="cY">原因</label><select id="cY">'+opt.map(o=>'<option'+(o[0]===l.big&&o[1]===l.sub?' selected':'')+'>'+E(o.filter(Boolean).join('：'))+'</option>').join('')+'</select>':'')+'<div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(l.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div></div><div class="two"><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div><div><label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"></div></div><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
+    +(W0?'<div class="two"><div><label for="cY">原因</label><select id="cY">'+os(Object.keys(W0),l.big)+'</select></div><div id="cZW"><label for="cZ">細項</label><select id="cZ"></select></div></div>':'')+'<div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(l.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div></div><div class="two"><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div><div><label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"></div></div><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
     if(a!=='ok') return; const w=$('cW').value.trim(); if(!w){ say('cM','請填操作人，之後查紀錄才知道是誰',0); return $('cW').focus(); }
     const wd=W0?W0[big]:{no:1}; if(big==='其他'&&!$('cN').value.trim()){ say('cM','選「其他」時，請在備註寫一下是什麼情況',0); return $('cN').focus(); }
     inv.setWho(w); l.big=big||''; l.sub=sb; l.to=wd.to?$('cT').value.trim():''; l.order=wd.no?$('cO').value.trim():''; l.note=$('cN').value.trim(); l._ex=ex.map(x=>x[0].split('.')[0]+(x[1]<0?'少'+-x[1]:'多'+x[1])).join('、'); keep(m); submit(m,b); });
   draw(); if(W0) $('cY').addEventListener('change',()=>{ const was=big; draw(); if(big!==was){ $('cT').value=''; $('cO').value=''; } say('cM',''); });
+  if(W0) $('cZ').addEventListener('change',draw);
 }
 function submit(m, btn){
   const l=L[m]; if(busy) return; if(!l.rid) l.rid=newRid(); keep(m); camOff();
