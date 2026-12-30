@@ -10,21 +10,25 @@ window.xl = (function () {
       + widths.map(function (w, i) { return '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" style="1" customWidth="1"/>'; }).join('') + '</cols><sheetData>'
       + rows.map(function (r, k) { return '<row r="' + (k + 1) + '">' + r.map(function (v, i) { return v === '' || v == null ? '' : cell(i, k + 1, v, !k ? 2 : typeof v === 'number' ? 3 : 1); }).join('') + '</row>'; }).join('') + '</sheetData></worksheet>';
   }
+  /* sheets：[{name, widths, rows}]，第一列是標題 */
+  function book(sheets) {
+    var each = function (f) { return sheets.map(f).join(''); }, S = OD + '/worksheet';
+    var f = {
+      '[Content_Types].xml': H + '<Types xmlns="' + PK + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' + each(function (x, i) { return '<Override PartName="/xl/worksheets/sheet' + (i + 1) + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'; }) + '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+      '_rels/.rels': H + '<Relationships xmlns="' + PK + 'relationships"><Relationship Id="rId1" Type="' + OD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+      'xl/workbook.xml': H + '<workbook xmlns="' + NS + '" xmlns:r="' + OD + '"><sheets>' + each(function (x, i) { return '<sheet name="' + X(x.name) + '" sheetId="' + (i + 1) + '" r:id="rId' + (i + 1) + '"/>'; }) + '</sheets></workbook>',
+      'xl/_rels/workbook.xml.rels': H + '<Relationships xmlns="' + PK + 'relationships">' + each(function (x, i) { return '<Relationship Id="rId' + (i + 1) + '" Type="' + S + '" Target="worksheets/sheet' + (i + 1) + '.xml"/>'; }) + '<Relationship Id="rId99" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>',
+      /* 樣式 1：文字格式（長條碼不會變成科學記號）、自動換行；2：標題 */
+      'xl/styles.xml': H + '<styleSheet xmlns="' + NS + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A68"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'
+    }, z = {};
+    sheets.forEach(function (x, i) { f['xl/worksheets/sheet' + (i + 1) + '.xml'] = sheet(x.widths, x.rows, true); });
+    Object.keys(f).forEach(function (k) { z[k] = fflate.strToU8(f[k]); });
+    return new Blob([fflate.zipSync(z)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
   function build(rows, bigs) {
     var help = [['欄位', '怎麼填'], ['型號', '必填，不能重複。已經有的型號會更新，沒有的會新增。'], ['品名', '新增時空白就用型號。'], ['大類', '可用：' + bigs.join('、')], ['品牌', '例：LG、國際牌、東元'], ['小類', '例：2026電視、冷氣、滾筒洗衣機'], ['商品條碼', '箱上的國際條碼；有好幾個用空白隔開。'], ['現有台數', '這個型號總共幾台，包含沒有序號的。填 0 表示沒有庫存。'], ['序號', '一台一個，用換行或空白隔開。有填就以這裡為準，少掉的序號會從庫存移除。'], ['安全庫存', '低於這個數量時提醒，不用就填 0。'], ['備註', '最多 500 字。'],
       ['空白的格子', '不會改。'], ['檔案裡沒有的型號', '不會動，也不會刪除。'], ['範例', '型號 ABC-123｜大類 冰箱冷凍｜品牌 LG｜小類 冰箱｜現有台數 3｜序號 填 2 個，代表 3 台裡有 2 台登記序號']];
-    var f = {
-      '[Content_Types].xml': H + '<Types xmlns="' + PK + 'content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
-      '_rels/.rels': H + '<Relationships xmlns="' + PK + 'relationships"><Relationship Id="rId1" Type="' + OD + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
-      'xl/workbook.xml': H + '<workbook xmlns="' + NS + '" xmlns:r="' + OD + '"><sheets><sheet name="庫存" sheetId="1" r:id="rId1"/><sheet name="填寫說明" sheetId="2" r:id="rId2"/></sheets></workbook>',
-      'xl/_rels/workbook.xml.rels': H + '<Relationships xmlns="' + PK + 'relationships"><Relationship Id="rId1" Type="' + OD + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + OD + '/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="' + OD + '/styles" Target="styles.xml"/></Relationships>',
-      /* 樣式 1：文字格式（長條碼不會變成科學記號）、自動換行；2：標題 */
-      'xl/styles.xml': H + '<styleSheet xmlns="' + NS + '"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F3A68"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="49" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="49" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyNumberFormat="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment vertical="top"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-      'xl/worksheets/sheet1.xml': sheet(COLS.map(function (c) { return c[2]; }), [COLS.map(function (c) { return c[0]; })].concat(rows), true),
-      'xl/worksheets/sheet2.xml': sheet([18, 90], help, true)
-    }, z = {};
-    Object.keys(f).forEach(function (k) { z[k] = fflate.strToU8(f[k]); });
-    return new Blob([fflate.zipSync(z)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    return book([{ name: '庫存', widths: COLS.map(function (c) { return c[2]; }), rows: [COLS.map(function (c) { return c[0]; })].concat(rows) }, { name: '填寫說明', widths: [18, 90], rows: help }]);
   }
   function save(name, blob) {
     /* 在 Claude 的預覽頁裡要由外層存檔；正式網頁直接下載 */
@@ -72,5 +76,5 @@ window.xl = (function () {
     });
     return map ? out : null;
   }
-  return { build: build, read: read, save: save };
+  return { build: build, book: book, read: read, save: save };
 })();

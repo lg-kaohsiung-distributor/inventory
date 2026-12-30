@@ -270,7 +270,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
 
   <!-- 紀錄 -->
   <section class="tab" id="t-log">
-    <div class="shd"><h2>進出紀錄</h2></div>
+    <div class="shd"><h2>進出紀錄</h2><button class="btn sm" id="lxB">匯出 Excel</button></div>
     <div class="card"><div class="kpis" id="kp"></div></div>
     <div class="two" id="lp" style="margin-bottom:8px" hidden><select id="ly" aria-label="年份"></select><select id="lm" aria-label="月份"></select></div>
     <input id="lq" type="search" placeholder="搜尋型號、序號、單號、客人或廠商" style="margin-bottom:8px">
@@ -719,7 +719,7 @@ function count(md){
 /* ---------- 紀錄：一批一列，點開看序號、作廢 ---------- */
 let lOpen='';
 /* 年份、月份：預設最近有紀錄的月份。後端先給最近 150 列，不夠的月份再去讀 */
-let lY='', lM='', lAuto=true, lCache={}, lFor=null;
+let lShown=null, lY='', lM='', lAuto=true, lCache={}, lFor=null;
 function period(){
   const ms=Object.keys(S.months||{}).sort().reverse(); if(lFor!==S){ lFor=S; lCache={}; }
   $('lp').hidden=!ms.length; if(!ms.length) return {rows:S.log};
@@ -735,15 +735,26 @@ function period(){
     inv.get({a:'log',ym}).then(d=>{ if(!d.ok) throw new Error(d.msg); box[ym]={rows:d.log,cut:d.cut}; }).catch(()=>{ box[ym]={err:true}; }).then(()=>{ if(box===lCache) renderLog(); }); }
   return {wait:true};
 }
+/* 匯出：畫面上選到的年月、搜尋和原因，一台（或一筆沒有序號的）一列 */
+$('lxB').onclick=()=>{
+  if(!lShown) return toast('紀錄還在讀取，請稍等'); const w=lShown.why;
+  const rows=[].concat(...lShown.groups.map(b=>b.rows)).filter(x=>!w||TY(x.type)+'｜'+String(x.why||'').split('｜')[0]===w).map(x=>{ const p=P(x.model), c=p.cat?cp(p):{br:'',kind:''}, y=String(x.why||'').split('｜');
+    return [(x.ym?x.ym.slice(0,4)+'/':'')+x.t, TY(x.type), y[0], y[1]||'', c.br, c.kind||c.big||'', x.model, p.name||'', Number(x.qty), x.serial, x.to||'', String(x.order||''), x.note||'', x.who, x.state||'']; });
+  if(!rows.length) return toast('這段時間沒有紀錄可以匯出'); if(lShown.cut) toast('紀錄太多，只匯出最近 3000 列。請選月份分次匯出');
+  const pd=lY?lY+(lM?'年'+Number(lM)+'月':'年'):'全部';
+  xl.save('進出紀錄_'+pd+'.xlsx', xl.book([{name:'進出紀錄',widths:[17,8,14,14,10,16,24,28,8,20,16,16,30,10,10],rows:[['時間','類型','原因','細項','品牌','品類','型號','品名','台數','序號','對象','單號','備註','操作人','狀態']].concat(rows)}]))
+    .then(()=>{ if(!lShown||!lShown.cut) toast('✔ 已匯出 '+rows.length+' 列',1); }).catch(e=>toast(e&&e.code==='declined'?'沒有存檔':'這裡不能存檔，請改用電腦或手機的瀏覽器開啟'));
+};
 $('ly').addEventListener('change',()=>{ lAuto=false; lY=$('ly').value; lM=''; lOpen=''; renderLog(); });
 $('lm').addEventListener('change',()=>{ lAuto=false; lM=$('lm').value; lOpen=''; renderLog(); });
 function renderLog(){
-  const pd=period(); if(!pd.rows){ $('lList').innerHTML='<p class="emp">'+(pd.err?'讀不到這段時間的紀錄。<br><button class="btn sm" id="lRe" style="margin-top:8px">再讀一次</button>':'讀取中…')+'</p>'; return; }
+  const pd=period(); lShown=null; if(!pd.rows){ $('lList').innerHTML='<p class="emp">'+(pd.err?'讀不到這段時間的紀錄。<br><button class="btn sm" id="lRe" style="margin-top:8px">再讀一次</button>':'讀取中…')+'</p>'; return; }
   const q=$('lq').value.trim().toUpperCase(), g=[], by={};
   pd.rows.forEach((x,i)=>{ const k=x.batch||'#'+i; if(!by[k]){ by[k]={k,batch:x.batch,x,rows:[]}; g.push(by[k]); } by[k].rows.push(x); });
   const lw=$('lw').value, ws=[...new Set([].concat(...g.map(b=>b.rows)).filter(x=>x.why).map(x=>TY(x.type)+'｜'+x.why.split('｜')[0]))], ho='<option value="">全部原因</option>'+ws.map(w=>'<option value="'+E(w)+'"'+(w===lw?' selected':'')+'>'+E(w.replace('｜','：'))+'</option>').join(''); if($('lw')._h!==ho){ $('lw').innerHTML=ho; $('lw')._h=ho; } $('lw').hidden=ws.length<2;
   const a=g.filter(b=>!$('lw').value||b.rows.some(x=>TY(x.type)+'｜'+String(x.why||'').split('｜')[0]===$('lw').value)).filter(b=>!q||b.rows.some(x=>(x.model+P(x.model).name+(P(x.model).cat||'')+x.serial+x.order+x.who+(x.note||'')+whyShow(x.why)+(x.to||'')).toUpperCase().indexOf(q)>-1));
   if(!lM) a.sort((p,q)=>String(q.x.ym||'').localeCompare(String(p.x.ym||''))); let hd=''; const MAX=300;
+  lShown={groups:a,why:$('lw').value,cut:pd.cut};
   $('lList').innerHTML=a.length?a.slice(0,MAX).map(b=>{ const x=b.x, mh=!lM&&x.ym&&x.ym!==hd?'<div class="mh">'+E(x.ym.slice(0,4)+' 年 '+Number(x.ym.slice(5))+' 月')+'</div>':'', v=x.state==='作廢', c={}, open=lOpen===b.k; b.rows.forEach(r=>c[r.model]=(c[r.model]||0)+Number(r.qty)); const n=b.rows.reduce((t,r)=>t+Number(r.qty),0), sg=x.type==='盤點調整'&&n>0?'+':'', kk=r=>[r.why,r.to,r.order].join('\u0001'), gs=[...new Set(b.rows.map(kk))].map(k=>b.rows.filter(r=>kk(r)===k));
     if(mh) hd=x.ym;
     return mh+'<button class="lt'+(v?' v':'')+'" data-b="'+E(b.k)+'" aria-expanded="'+open+'"><span class="a"><span class="ty '+(v?'作廢':E(x.type))+'">'+E(TY(x.type))+(v?'・已作廢':'')+'</span><div>'+gs.map(q=>{ const cc={}; q.forEach(r=>cc[r.model]=(cc[r.model]||0)+Number(r.qty)); return Object.keys(cc).map(m=>'<span class="lm"><i>'+E(P(m).cat?sub(P(m)):'')+'</i>'+E(P(m).name)+(gs.length>1||Object.keys(c).length>1?' <b class="n">'+(x.type==='盤點調整'&&cc[m]>0?'+':'')+cc[m]+'</b> 台':'')+'</span>').slice(0,open?999:6).join('')+(!open&&Object.keys(cc).length>6?'<small>…還有 '+(Object.keys(cc).length-6)+' 個型號</small>':'')+(q[0].why||q[0].to||q[0].order?'<small class="wy">'+E([whyShow(q[0].why),q[0].to,q[0].order].filter(Boolean).join('　'))+'</small>':''); }).join('')+'</div><b class="n">'+sg+n+' 台</b></span>'+'<small>'+E(x.t)+'・'+E(x.who)+'</small></button>'
