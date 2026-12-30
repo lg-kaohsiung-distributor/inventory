@@ -205,7 +205,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
     <div class="card">
       <div class="vw" id="in-vw"><video id="in-v" playsinline muted></video><div class="tl"><button id="in-tor" hidden>補光</button><button data-camoff="in">關相機</button></div><div class="fl" id="in-fl" aria-live="polite"></div></div>
       <div class="row" id="in-cb"><button class="btn p" data-cam="in">開相機掃碼</button><label class="btn" style="margin:0;color:var(--ink);text-align:center;display:grid;place-items:center;cursor:pointer">用照片讀<input type="file" accept="image/*" data-photo="in" style="display:none"></label></div>
-      <p class="pn">「用照片讀」是讀照片裡的條碼，免費，不限次數。</p>
+      <p class="pn">「用照片讀」目前使用免費資源；若之後不適用，可能需要改用付費資源。</p>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="in-code" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="條碼、序號或型號" placeholder="或輸入條碼、序號、型號" maxlength="80"><button class="btn" data-code="in" style="flex:0 0 auto">加入</button></div>
       <div class="msg" id="in-msg" aria-live="polite"></div>
       <div id="in-wk"></div>
@@ -220,7 +220,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
     <div class="card">
       <div class="vw" id="out-vw"><video id="out-v" playsinline muted></video><div class="tl"><button id="out-tor" hidden>補光</button><button data-camoff="out">關相機</button></div><div class="fl" id="out-fl" aria-live="polite"></div></div>
       <div class="row" id="out-cb"><button class="btn p" data-cam="out">開相機掃碼</button><label class="btn" style="margin:0;color:var(--ink);text-align:center;display:grid;place-items:center;cursor:pointer">用照片讀<input type="file" accept="image/*" data-photo="out" style="display:none"></label></div>
-      <p class="pn">「用照片讀」是讀照片裡的條碼，免費，不限次數。</p>
+      <p class="pn">「用照片讀」目前使用免費資源；若之後不適用，可能需要改用付費資源。</p>
       <div class="row" style="margin-top:8px;flex-wrap:nowrap"><input id="out-code" autocomplete="off" autocapitalize="characters" enterkeyhint="done" aria-label="條碼、序號或型號" placeholder="或輸入條碼、序號、型號" maxlength="80"><button class="btn" data-code="out" style="flex:0 0 auto">加入</button></div>
       <div class="msg" id="out-msg" aria-live="polite"></div>
       <div id="out-wk"></div>
@@ -351,7 +351,7 @@ function renderStock(){
   const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock, sum=sumOf, has=all.filter(x=>x.on>0), low=all.filter(x=>x.low);
   $('sSum').className='tot'; $('sSum').innerHTML='現有 <b>'+sum(all,'on')+'</b> 台，<b>'+has.length+'</b> 個型號有庫存'+(MORE&&low.length?'，<b>'+low.length+'</b> 個偏低':'');
   if(!all.length){ $('sNav').innerHTML=''; $('sList').innerHTML='<div class="grp"><p class="emp">'+(loaded?'還沒有商品資料':'讀取中…')+'</p></div>'; return; }
-  /* 一層層點：大類 →（品類超過 12 個時先選品牌）→ 庫存表品類 → 型號。14 個型號以內就直接列出，不多一層；搜尋隨時找全部（含 0 台） */
+  /* 一層層點：大類 →（品類超過 12 個時先選品牌）→ 庫存表品類 → 型號。6 個型號以內就直接列出，不多一層；搜尋隨時找全部（含 0 台） */
   const kd=x=>cp(x).kind||cp(x).big, lab=x=>{ const k=kd(x), b=cp(x).br; return !b||k.indexOf(b)===0?k:b+' '+k; };
   const draw=(nav,html)=>{ if($('sNav')._h!==nav){ $('sNav').innerHTML=nav; $('sNav')._h=nav; } $('sList').innerHTML=html; };
   const row=(x,tag)=>{ const open=sOpen===x.model;
@@ -364,7 +364,7 @@ function renderStock(){
   const brd=x=>cp(x).br||'其他品牌'; if(sBr&&!inBig.some(x=>brd(x)===sBr)) sBr='';
   if(sKind&&!inBig.some(x=>lab(x)===sKind)) sKind='';
   const pool=inBig.filter(x=>(!sBr||brd(x)===sBr)&&(!sKind||lab(x)===sKind)), some=pool.some(x=>x.on>0), list=pool.filter(x=>sZero||!some||x.on>0), ks=[...new Set(list.map(lab))], bs=[...new Set(list.map(brd))];
-  const many=!sKind&&ks.length>1&&list.length>14, by=many&&!sBr&&bs.length>1&&ks.length>12?'br':many?'kd':'';
+  const many=!sKind&&ks.length>1&&list.length>6, by=many&&!sBr&&bs.length>1&&ks.length>12?'br':many?'kd':'';
   const cr=[['home','全部'],['big',sBig]].concat(sBr?[['br',sBr]]:[],sKind?[['',sKind]]:[]), last=cr.length-1;
   const nav='<div class="bc">'+cr.map((c,i)=>i===last?'<b>'+E(c[1])+'</b>':'<button data-n="'+c[0]+'">'+E(c[1])+'</button><i>›</i>').join('')+'</div>'
     +'<div class="bs"><span>'+(some?list.length+' 個型號，共 '+sum(list,'on')+' 台':'目前沒有庫存，列出全部型號')+'</span>'+(some&&pool.some(x=>x.on<=0)?'<label><input type="checkbox" id="sZ"'+(sZero?' checked':'')+'>含 0 台的</label>':'')+'</div>';
