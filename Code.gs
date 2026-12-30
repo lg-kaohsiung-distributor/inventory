@@ -4,7 +4,7 @@
  *
  * 分頁：商品、異動、預訂單、訂單對照、Health
  * 讀：GET  ?a=state | ?a=lookup&code=… | ?a=order&no=…
- * 寫：POST text/plain JSON {a:'move'|'batch'|'count'|'void'|'product'|'bind'|'reserve'|'cancel'|'ocr', …, test?:true}
+ * 寫：POST text/plain JSON {a:'move'|'batch'|'count'|'void'|'product'|'bind'|'note'|'reserve'|'cancel'|'ocr', …, test?:true}
  *
  * 1229 版：整批進出貨（batch）、作廢（void）、新增／修改商品（product）、條碼對應（bind）。
  * 部署後第一次有人開網頁時，會自動補上新欄位與 6 個範例商品（upgrade_），不用另外執行 setup。
@@ -12,7 +12,7 @@
 
 var SHEET_NAME = '尚合雅 庫存系統（測試）';
 var TABS = {
-  '商品': ['型號', '品名', '類別', '安全庫存', '條碼'],
+  '商品': ['型號', '品名', '類別', '安全庫存', '條碼', '備註'],
   '異動': ['時間', '類型', '型號', '數量', '序號', '訂單號', '預訂單號', '操作人', '備註', '批次', '狀態'],
   '預訂單': ['預訂單號', '建立時間', '型號', '數量', '客戶', '訂單號', '狀態', '更新時間', '操作人'],
   '訂單對照': ['訂單編號', '型號', '業務', '狀態'],
@@ -25,7 +25,7 @@ var TYPES_MOVE = ['進貨', '退貨', '銷貨', '盤點調整'];
 function calcStock(products, moves, resvs) {
   var m = {};
   products.forEach(function (p) {
-    m[p.model] = { model: p.model, name: p.name, cat: p.cat, safe: Number(p.safe) || 0, codes: p.codes || [], on: 0, rs: 0, serials: [] };
+    m[p.model] = { model: p.model, name: p.name, cat: p.cat, safe: Number(p.safe) || 0, codes: p.codes || [], note: p.note || '', on: 0, rs: 0, serials: [] };
   });
   moves.forEach(function (x) {
     var r = m[x.model]; if (!r || x.state === '作廢') return;
@@ -276,7 +276,7 @@ function rows_(tab) {
   return v.slice(1).filter(function (r) { return r.join('') !== ''; });
 }
 function readAll_() {
-  var products = rows_('商品').map(function (r) { return { model: String(r[0]), name: String(r[1]), cat: String(r[2]), safe: r[3], codes: up_(r[4]).split(/[\s,、]+/).filter(String) }; });
+  var products = rows_('商品').map(function (r) { return { model: String(r[0]), name: String(r[1]), cat: String(r[2]), safe: r[3], codes: up_(r[4]).split(/[\s,、]+/).filter(String), note: String(r[5] == null ? '' : r[5]).trim() }; });
   var moves = rows_('異動').map(function (r) { return { t: r[0], type: r[1], model: String(r[2]), qty: r[3], serial: String(r[4] || ''), order: r[5], resv: r[6], who: r[7], note: r[8], batch: String(r[9] || ''), state: String(r[10] || '') }; });
   var resvs = rows_('預訂單').map(function (r) { return { id: String(r[0]), t: r[1], model: String(r[2]), qty: Number(r[3]), cust: r[4], order: r[5], status: r[6], u: r[7], who: r[8] }; });
   return { products: products, moves: moves, resvs: resvs, stock: calcStock(products, moves, resvs) };
@@ -314,7 +314,7 @@ function doGet(e) {
     d.resvs.forEach(function (x) { if (fmt_(x.t).indexOf(today) === 0) cnt['預訂'] += x.qty; });
     return out_({
       ok: true, ver: 2,
-      stock: d.stock.map(function (r) { return { model: r.model, name: r.name, cat: r.cat, safe: r.safe, on: r.on, rs: r.rs, av: r.av, low: r.low, codes: r.codes, serials: r.serials.slice(-300) }; }),
+      stock: d.stock.map(function (r) { return { model: r.model, name: r.name, cat: r.cat, safe: r.safe, on: r.on, rs: r.rs, av: r.av, low: r.low, codes: r.codes, note: r.note, serials: r.serials.slice(-300) }; }),
       resvs: d.resvs.filter(function (x) { return x.status === '保留中'; }).map(function (x) { return { id: x.id, t: fmt_(x.t), model: x.model, qty: x.qty, cust: x.cust, order: x.order }; }),
       log: d.moves.filter(function (x) { return x.batch !== 'opening'; }).slice(-150).reverse().map(function (x) { return { t: fmt_(x.t), type: x.type, model: x.model, qty: x.qty, serial: x.serial, order: x.order, resv: x.resv, who: x.who, note: x.note, batch: x.batch, state: x.state }; }),
       today: cnt
@@ -389,6 +389,16 @@ function doPost(e) {
       health_('write');
       return out_({ ok: true, model: md, msg: (p.edit ? '已更新 ' : '已新增 ') + nm });
     }
+    if (p.a === 'note') {
+      var np = d.products.filter(function (x) { return x.model === String(p.model); })[0], nt = String(p.note == null ? '' : p.note).replace(/\r/g, '').trim();
+      if (!np) return out_({ ok: false, msg: '查不到型號 ' + p.model });
+      if (nt.length > 500) return out_({ ok: false, msg: '備註最多 500 字' });
+      if (p.old != null && String(p.old) !== np.note) return out_({ ok: false, msg: '這個備註剛被別人改過，請關掉重新開啟再改' });
+      if (p.test) return out_({ ok: true, test: true });
+      ss_().getSheetByName('商品').getRange(productRow_(np.model), 6).setNumberFormat('@').setValue(/^[=+\-@]/.test(nt) ? ' ' + nt : nt);   // 開頭空一格，避免被當成公式
+      health_('write');
+      return out_({ ok: true, msg: nt ? '備註已儲存' : '備註已清空' });
+    }
     if (p.a === 'bind') {
       var t = d.products.filter(function (x) { return x.model === String(p.model); })[0], code = up_(p.code);
       var eb = t ? checkCode(d.products, t.model, code) : '查不到型號 ' + p.model;
@@ -461,7 +471,7 @@ function upgrade_(needLock) {
       var o = ss.getSheetByName(t); if (o) o.setName(t + '_舊測試');
       var n = ss.insertSheet(t); n.appendRow(TABS[t]); n.setFrozenRows(1); n.getRange(1, 1, 1, TABS[t].length).setFontWeight('bold');
     });
-    append_('商品', CLIENT_STOCK.map(function (r) { return [r[0], r[1], r[2], 0, r[3]]; }), [1, 2, 5]);
+    append_('商品', CLIENT_STOCK.map(function (r) { return [r[0], r[1], r[2], 0, r[3], r[6] || '']; }), [1, 2, 5, 6]);
     var t0 = new Date(), open = CLIENT_STOCK.filter(function (r) { return r[4]; });
     var row = function (m, q, s) { return [t0, '盤點調整', m, q, s, '', '', '系統匯入', '期初數量（12/15 庫存表）', 'opening', '']; }, all = [];
     open.forEach(function (r) {
@@ -473,7 +483,7 @@ function upgrade_(needLock) {
     pr.setProperty('SCHEMA', '2');
     return;
   }
-  a.getRange(1, 5).setValue('條碼').setFontWeight('bold');
+  a.getRange(1, 5, 1, 2).setValues([['條碼', '備註']]).setFontWeight('bold');
   b.getRange(1, 10, 1, 2).setValues([['批次', '狀態']]).setFontWeight('bold');
   var have = rows_('商品').map(function (r) { return up_(r[0]); });
   var add = SAMPLES.filter(function (r) { return have.indexOf(r[0]) < 0; });

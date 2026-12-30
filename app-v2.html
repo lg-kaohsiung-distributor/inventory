@@ -146,6 +146,9 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 #pk .cg{border:0;box-shadow:none;padding:0;margin:0}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .basic #sSum{display:none}
+.nt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.nt b{font-weight:600;color:var(--ink);padding-top:2px}.nt p{margin:0;padding-top:2px;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink)}.nt p.dim{color:var(--mute)}.nt .btn{white-space:nowrap}
+.its .nm small.hn{color:var(--warn)}
+#nT{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical}
 .tot{margin:0 2px 12px;color:var(--mute);font-size:13px}.tot b{font:600 16px var(--fn);color:var(--ink)}
 .bc{display:flex;align-items:center;gap:8px;margin:0 0 8px}.bc button{border:0;background:none;color:var(--accent);padding:6px 4px;font-size:15px;min-height:40px;white-space:nowrap}.bc i{font-style:normal;color:var(--mute)}.bc b{flex:1;font-size:16px;line-height:1.35}
 .bs{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 2px 6px;font-size:13px;color:var(--mute);min-height:40px}.bs label{display:flex;align-items:center;gap:7px;margin:0;font-size:13px;min-height:40px;white-space:nowrap}.bs input{width:18px;height:18px;min-height:18px;padding:0}
@@ -337,7 +340,7 @@ const icon=b=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const sumOf=(a,k)=>a.reduce((n,x)=>n+(Number(x[k])||0),0);
 function bigs(ps){ const g={}; ps.forEach(x=>{ const b=cp(x).big; (g[b]=g[b]||[]).push(x); }); const o=b=>{ const i=BIG.indexOf(b); return i<0?BIG.length-1.5:i; }; return Object.keys(g).sort((a,b)=>o(a)-o(b)).map(b=>({b,ps:g[b]})); }
 const tiles=(ps,at)=>'<div class="cg">'+bigs(ps).map(g=>{ const n=sumOf(g.ps,'on'); return '<button data-'+at+'="'+E(g.b)+'"'+(n?'':' class="o"')+' aria-label="'+E(g.b)+'，'+n+' 台"><i>'+icon(g.b)+'</i><b>'+E(g.b.length>5?g.b.slice(0,5)+'…':g.b)+'</b><small>'+n+'</small></button>'; }).join('')+'</div>';
-const hit=(x,q)=>(x.model+' '+x.name+' '+(x.cat||'')+' '+(x.codes||[]).join(' ')+' '+x.serials.join(' ')).toUpperCase().indexOf(q)>-1;
+const hit=(x,q)=>(x.model+' '+x.name+' '+(x.cat||'')+' '+(x.codes||[]).join(' ')+' '+x.serials.join(' ')+' '+(x.note||'')).toUpperCase().indexOf(q)>-1;
 function renderStock(){
   const rv=!document.body.classList.contains('no-resv'), q=$('sq').value.trim().toUpperCase(), all=S.stock, sum=sumOf, has=all.filter(x=>x.on>0), low=all.filter(x=>x.low);
   $('sSum').className='tot'; $('sSum').innerHTML='現有 <b>'+sum(all,'on')+'</b> 台，<b>'+has.length+'</b> 個型號有庫存'+(MORE&&low.length?'，<b>'+low.length+'</b> 個偏低':'');
@@ -346,7 +349,7 @@ function renderStock(){
   const kd=x=>cp(x).kind||cp(x).big, lab=x=>{ const k=kd(x), b=cp(x).br; return !b||k.indexOf(b)===0?k:b+' '+k; };
   const draw=(nav,html)=>{ if($('sNav')._h!==nav){ $('sNav').innerHTML=nav; $('sNav')._h=nav; } $('sList').innerHTML=html; };
   const row=(x,tag)=>{ const open=sOpen===x.model;
-    return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+(open?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+(x.name.toUpperCase().indexOf(x.model)===0?'':'<small>'+E(x.model)+'</small>')+(tag?'<small>'+E(lab(x))+'</small>':'')+(MORE?'<small>現有 '+x.on+(rv?'・已預訂 '+x.rs:'')+'・安全 '+x.safe+'</small>':'')+'</span>'
+    return '<button class="sr'+(x.low?' islow':'')+(x.av<=0?' zero':'')+(open?' op':'')+'" data-m="'+E(x.model)+'" aria-expanded="'+open+'"><span class="nm"><b>'+E(x.name)+'</b>'+(x.low?'<span class="low">偏低</span>':'')+(x.name.toUpperCase().indexOf(x.model)===0?'':'<small>'+E(x.model)+'</small>')+(tag?'<small>'+E(lab(x))+'</small>':'')+(x.note?'<small class="hn">有備註</small>':'')+(MORE?'<small>現有 '+x.on+(rv?'・已預訂 '+x.rs:'')+'・安全 '+x.safe+'</small>':'')+'</span>'
      +'<span class="av"><b>'+x.av+'</b></span></button>'+(open?detail(x):''); };
   const box=h=>'<div class="grp"><div class="its">'+h+'</div></div>', emp=t=>'<div class="grp"><p class="emp">'+t+'</p></div>';
   if(q){ const l=all.filter(x=>hit(x,q)); return draw('<div class="bc"><b>找到 '+l.length+' 項</b><button data-n="clr">清除搜尋</button></div>', l.length?box(l.map(x=>row(x,1)).join('')):emp('找不到符合的商品')); }
@@ -583,13 +586,14 @@ function detail(x){
   const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
   return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' 台：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' 台沒有登記序號':''):(x.on?x.on+' 台都沒有登記序號，只記數量。':'目前沒有庫存。'))
     +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' 台').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
+    +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'
     +'<div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div></div>';
 }
 $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); if(!b) return; const a=b.dataset.d, md=b.dataset.m;
   if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } location.hash=a; addManual(a,md); }
   if(a==='log'){ $('lq').value=md; renderLog(); location.hash='log'; }
   if(a==='edit') prodForm(Object.assign({edit:true},P(md)));
-  if(a==='count') count(md);
+  if(a==='count') count(md); if(a==='note') noteForm(md);
 });
 $('addP').onclick=()=>prodForm({});
 function prodForm(p, cb){
@@ -597,6 +601,11 @@ function prodForm(p, cb){
   dlg('<h3>'+(p.edit?'修改商品':'新增商品')+'</h3><label for="pM">型號</label><input id="pM" autocapitalize="characters" autocomplete="off" maxlength="40" value="'+E(p.model||'')+'"'+(p.edit?' disabled':'')+' placeholder="例：GN-L243SVN"><label for="pN">品名（可空白，會用型號）</label><input id="pN" maxlength="60" value="'+E(p.name||'')+'"><label for="pC">大類</label><select id="pC">'+bs.map(b=>'<option'+(b===(c0.big||'其他')?' selected':'')+'>'+E(b)+'</option>').join('')+'</select><div class="row"><div><label for="pBr">品牌（可空白）</label><input id="pBr" list="pBrs" maxlength="12" value="'+E(c0.br)+'">'+dl('pBrs','br')+'</div><div><label for="pK">小類（可空白）</label><input id="pK" list="pKs" maxlength="16" value="'+E(c0.kind)+'">'+dl('pKs','kind')+'</div></div><div class="row"><div><label for="pS">安全庫存</label><input id="pS" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe==null?0:p.safe)+'"></div></div>'+(p.edit?'':'<label for="pB">商品條碼（可空白）</label><input id="pB" maxlength="40" autocomplete="off" value="'+E(p.code||'')+'">')+'<div class="msg" id="pMsg"></div>'+btns(['x','取消'],['ok',p.edit?'儲存':'新增','p']), (a,b)=>{
     if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:[$('pC').value,$('pBr').value.trim().replace(/｜/g,' '),$('pK').value.trim().replace(/｜/g,' ')].join('｜').replace(/｜+$/,''),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
     send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
+}
+function noteForm(md){
+  const p=P(md), old=p.note||'';
+  dlg('<h3>備註　'+E(p.name)+'</h3><textarea id="nT" rows="6" maxlength="500" aria-label="備註" placeholder="例：1 台保留給王先生、放在 2F">'+E(old)+'</textarea><div class="msg" id="nM"></div>'+btns(['x','取消'],['ok','儲存','p']), (a,b)=>{
+    if(a!=='ok') return; send({a:'note',model:md,note:$('nT').value.trim(),old},b).then(d=>{ if(!d.ok) return say('nM',d.msg,0); toast('✔ '+d.msg,1); shut(); return load(); }).catch(err=>say('nM',neterr(err),0)); });
 }
 function count(md){
   const p=P(md), lo=Math.max(0,p.on-p.serials.length), rid=newRid();
