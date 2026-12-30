@@ -150,7 +150,8 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 .sum em,.sr .av em{font-style:normal;font-size:12px;font-weight:400;color:var(--mute);margin-left:2px}.sr .av small{display:block;font-size:11px;color:var(--mute);white-space:nowrap;font-weight:400}.mo{width:100%;margin-top:8px}
 @media(max-width:359px){#sUpd,.cg small em{display:none}}
 @media(max-width:759px){.rk .its{grid-template-columns:minmax(0,1fr)!important}}
-.sf~.msg{position:sticky;bottom:62px}.sf~.row{position:sticky;bottom:-22px;background:var(--surface);padding:10px 0 22px;margin-top:6px!important}.sf input{flex:0 0 76px;width:76px;text-align:center}
+.sk{margin:12px 0 2px;font-size:14px;font-weight:600}.sf{align-items:center;gap:10px}.sf .sx{flex:1;min-width:0;text-align:left;border:0;background:none;padding:0;overflow-wrap:anywhere;color:inherit}.sf .sx b{display:block;font-size:15px;font-weight:600}.sf .sx small{font-size:12px;color:var(--mute)}.sf span{font-size:12px;color:var(--mute)}.sf input{flex:0 0 72px;width:72px;padding:8px 6px;text-align:center;-moz-appearance:textfield}.sf input::-webkit-inner-spin-button{-webkit-appearance:none}.sm{background:var(--sunk);border-radius:12px;padding:2px 10px 2px 14px;margin:0 0 8px}.sm .sx b{font-size:14px;font-weight:500}
+#sB{margin-top:6px}.sfb{position:sticky;bottom:-22px;background:var(--surface);padding:1px 0 22px}.sfb .row{margin-top:8px!important}.sfb button:disabled{opacity:.45}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .sum{gap:6px;margin-bottom:10px}.sum button{padding:9px 10px;min-height:62px}.sum button.on{padding:8px 9px}.sum small{display:block;white-space:nowrap}.sum b{font-size:21px}.cg small em{font-style:normal;font-weight:500;color:var(--mute)}
 @media(min-width:760px){.sum{gap:10px}.sum button{padding:12px 16px}.sum button.on{padding:11px 15px}.sum b{font-size:26px}}
@@ -407,7 +408,7 @@ addEventListener('popstate',e=>{ const t=e.state||{}; sBig=t.b||''; sBr=t.r||'';
 $('sSum').addEventListener('click',e=>{ const b=e.target.closest('[data-f]'); if(!b) return; sF=b.dataset.f; sAll=false; sOpen=''; $('sq').value=''; renderStock(); });
 $('sNav').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
   if(d.big!=null) drill(d.big); if(d.n==='all'){ sF=sF==='all'?'has':'all'; sOpen=''; renderStock(); } if(d.n==='home') drill(''); if(d.n==='big') drill(sBig); if(d.n==='br') drill(sBig,sBr); if(d.n==='clr'){ $('sq').value=''; sOpen=''; renderStock(); } });
-$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g) return drill(g.dataset.big); if(e.target.closest('[data-safe]')) return safeForm(sBig?S.stock.filter(x=>cp(x).big===sBig):S.stock); if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); });
+$('sList').addEventListener('click',e=>{ const g=e.target.closest('[data-big]'); if(g) return drill(g.dataset.big); if(e.target.closest('[data-safe]')) return safeForm(sBig); if(e.target.closest('[data-more]')){ sAll=!sAll; return renderStock(); } const b=e.target.closest('.sr'); if(!b) return; if(b.dataset.br!=null) return drill(sBig,b.dataset.br); if(b.dataset.kd!=null) return drill(sBig,sBr,b.dataset.kd); sOpen=sOpen===b.dataset.m?'':b.dataset.m; renderStock(); });
 $('sRe').onclick=()=>{ $('sUpd').textContent='更新中…'; load(); };
 
 /* 測試密碼 */
@@ -690,7 +691,7 @@ function shipResv(r){
 function detail(x){
   const rs=S.resvs.filter(r=>r.model===x.model), lo=Math.max(0,x.on-x.serials.length), B=(a,t)=>'<button class="btn" data-d="'+a+'" data-m="'+E(x.model)+'">'+t+'</button>';
   return '<div class="det">'+(x.serials.length?'在庫序號 '+x.serials.length+' '+UN(x)+'：<br>'+x.serials.map(n=>'<span class="sn">'+E(n)+'</span>').join('')+(lo?'<br>另外 '+lo+' '+UN(x)+'沒有登記序號':''):(x.on?x.on+' '+UN(x)+'都沒有登記序號，只記數量。':'目前沒有庫存。'))
-    +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' '+UN(x)+'・'+lastT(x)+'</div>'
+    +'<div style="margin-top:6px">近 3 個月出貨 '+(x.o90||0)+' '+UN(x)+'・'+lastT(x)+'</div><div style="margin-top:6px">安全庫存 '+(x.safe?x.safe+' '+UN(x):'還沒設定')+'　<button class="btn t" data-d="safe" data-m="'+E(x.model)+'">'+(x.safe?'修改':'設定')+'</button></div>'
     +(rs.length?'<div style="margin-top:6px">已預訂：'+rs.map(r=>E(r.cust||r.id)+' '+r.qty+' '+UN(x)+'').join('、')+'</div>':'')+(x.codes&&x.codes.length?'<div style="margin-top:6px">商品條碼 <span class="n">'+x.codes.map(E).join('、')+'</span></div>':'')
     +'<div class="nt">'+(x.note?'<b>備註</b><p>'+E(x.note)+'</p>':'<b>備註</b><p class="dim">還沒有備註</p>')+'<button class="btn t" data-d="note" data-m="'+E(x.model)+'">'+(x.note?'修改備註':'新增備註')+'</button></div>'
     +'<div class="row">'+B('in','進貨')+B('out','出貨')+(MORE?B('count','盤點'):'')+B('edit','修改')+B('log','紀錄')+'</div></div>';
@@ -699,7 +700,7 @@ $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); 
   if(a==='in'||a==='out'){ if(a==='in'&&L.in.kind!=='進貨'&&!L.in.items.length){ L.in.kind='進貨'; renderList('in'); } addManual(a,md); }
   if(a==='log'){ $('lq').value=md; $('lw').value=''; lAuto=false; lY=lM=''; renderLog(); location.hash='log'; }
   if(a==='edit') prodForm(Object.assign({edit:true},P(md)));
-  if(a==='count') count(md); if(a==='note') noteForm(md);
+  if(a==='count') count(md); if(a==='note') noteForm(md); if(a==='safe') safeForm('',md);
 });
 $('addP').onclick=()=>prodForm({});
 /* ---------- Excel 匯入／匯出 ---------- */
@@ -730,13 +731,30 @@ function prodForm(p, cb){
     if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:[$('pC').value,$('pBr').value.trim().replace(/｜/g,' '),$('pK').value.trim().replace(/｜/g,' ')].join('｜').replace(/｜+$/,''),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
     send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
 }
-/* 一次設定多個：列出已設定的和近 3 個月有出貨的；其他用「修改」或 Excel */
-function safeForm(ps){
-  const a=ps.filter(x=>x.safe>0||x.o90>0).sort((x,y)=>(y.o90||0)-(x.o90||0));
-  dlg('<h3>設定安全庫存</h3><p class="dim" style="font-size:13px;margin:0 0 6px">現有低於這個數量就會提醒，0 是不提醒。這裡列出近 3 個月有出貨的，其他商品點進去按「修改」，或用 Excel 一次填。</p>'+(a.length?a.map(x=>'<div class="li sf"><div style="flex:1;min-width:0;overflow-wrap:anywhere"><b>'+E(x.name)+'</b><br><small class="dim">現有 '+x.on+'・近 3 個月出 '+(x.o90||0)+' '+UN(x)+'</small></div><input type="number" inputmode="numeric" min="0" max="999" data-s0="'+E(x.model)+'" value="'+x.safe+'" aria-label="'+E(x.name)+' 安全庫存"></div>').join(''):'<p class="emp">這一類近 3 個月沒有出貨</p>')+'<div class="msg" id="sM"></div>'+(a.length?btns(['x','取消'],['ok','儲存','p']):btns(['x','關閉'])), (k,b)=>{
-    if(k!=='ok') return; const rows=[]; let bad=null; $('db').querySelectorAll('[data-s0]').forEach(i=>{ const v=i.value===''?0:Number(i.value); if(!(v>=0&&v<=999&&Math.floor(v)===v)) bad=bad||i; else if(v!==P(i.dataset.s0).safe) rows.push({n:rows.length+1,model:i.dataset.s0,safe:String(v)}); });
-    if(bad){ bad.focus(); return say('sM','安全庫存要是 0 到 999 的整數',0); } if(!rows.length) return shut();
+/* 設定安全庫存：大類 → 品類（可整組設同一個數量）→ 個別型號。先列近 3 個月有出貨的，其他勾了才列 */
+function safeForm(big, one){
+  const V={}, val=x=>V[x.model]==null?x.safe||0:V[x.model], ok=v=>v>=0&&v<=999&&Math.floor(v)===v; let all=false, kd='';
+  const src=()=>S.stock.filter(x=>one?x.model===one:all||x.safe>0||x.o90>0), chg=()=>Object.keys(V).filter(m=>V[m]!==(P(m).safe||0));
+  const num=(at,v,ph,lb)=>'<input type="number" inputmode="numeric" min="0" max="999" '+at+' value="'+v+'" placeholder="'+ph+'" aria-label="'+E(lb)+'">';
+  const line=x=>'<div class="li sf"><div class="sx"><b>'+E(x.name)+'</b><small>現有 '+x.on+' '+UN(x)+'・近 3 個月出 '+(x.o90||0)+' '+UN(x)+'</small></div>'+num('data-s0="'+E(x.model)+'"',val(x),'0',x.name+' 安全庫存')+'</div>';
+  const same=a=>a.every(x=>val(x)===val(a[0]))?val(a[0]):'', foot=()=>{ const n=chg().length, b=$('db').querySelector('[data-a=ok]'); b.textContent=n?'儲存 '+n+' 款':'儲存'; b.disabled=!n; };
+  const draw=()=>{ const ps=src(); let h='';
+    if(one) h=ps.map(x=>'<p class="sk">'+E(sub(x))+'</p>'+line(x)).join('');
+    else if(!big) h='<p class="sk">先選種類</p><div class="cg">'+bigs(ps).map(g=>{ const n=g.ps.filter(x=>val(x)>0).length; return '<button data-sb="'+E(g.b)+'"><i>'+icon(g.b)+'</i><b>'+E(g.b)+'</b><small>'+(n?'已設 '+n+'<em>／'+g.ps.length+' 款</em>':'<em>'+g.ps.length+' 款</em>')+'</small></button>'; }).join('')+'</div>';
+    else { const a=ps.filter(x=>cp(x).big===big), ks=[...new Set(a.map(sub))]; if(ks.length===1) kd=ks[0];
+      h='<div class="bc"><button data-sb="">全部種類</button><i>›</i><b>'+E(big)+'</b></div>'+(a.length?ks.map(k=>{ const g=a.filter(x=>sub(x)===k), o=kd===k; return '<div class="sg'+(o?' on':'')+'"><div class="li sf"><button class="sx" data-sk="'+E(k)+'" aria-expanded="'+o+'"><b>'+E(k)+'</b><small>'+g.length+' 款・'+(o?'收起':'看型號')+'</small></button><span>整組</span>'+num('data-sg="'+E(k)+'"',same(g),'不同',k+' 整組安全庫存')+'</div>'+(o?'<div class="sm">'+g.map(line).join('')+'</div>':'')+'</div>'; }).join(''):'<p class="emp">這一類近 3 個月沒有出貨</p>'); }
+    $('sB').innerHTML=h; foot(); };
+  dlg('<h3>設定安全庫存</h3><p class="dim" style="font-size:13px;margin:0">現有低於這個數量就會提醒，填 0 不提醒。</p><div id="sB"></div>'+(one?'':'<label class="ck" style="border:0"><input type="checkbox" id="sA">也列出近 3 個月沒出貨的</label>')+'<div class="sfb"><div class="msg" id="sM"></div>'+btns(['x','取消'],['ok','儲存','p'])+'</div>', (k,b)=>{
+    if(k!=='ok') return; const bad=chg().filter(m=>!ok(V[m])); if(bad.length) return say('sM',P(bad[0]).name+'：安全庫存要是 0 到 999 的整數',0);
+    const rows=chg().map((m,i)=>({n:i+1,model:m,safe:String(V[m])})); if(!rows.length) return shut();
     send({a:'import',rid:newRid(),rows},b).then(d=>{ if(!d.ok) return say('sM',d.plan&&d.plan.errors[0]?d.plan.errors[0].msg:d.msg,0); shut(); toast('✔ 已設定 '+rows.length+' 款安全庫存',1); return load(); }).catch(err=>say('sM',neterr(err),0)); });
+  $('sB').addEventListener('click',e=>{ const b=e.target.closest('[data-sb],[data-sk]'); if(!b) return; if(b.dataset.sb!=null){ big=b.dataset.sb; kd=''; } else kd=kd===b.dataset.sk?'':b.dataset.sk; draw(); });
+  $('sB').addEventListener('input',e=>{ const d=e.target.dataset, v=e.target.value===''?0:Number(e.target.value); say('sM','');
+    if(d.s0) V[d.s0]=v; else if(d.sg&&e.target.value!==''){ src().filter(x=>cp(x).big===big&&sub(x)===d.sg).forEach(x=>{ V[x.model]=v; const i=[...$('sB').querySelectorAll('[data-s0]')].find(y=>y.dataset.s0===x.model); if(i) i.value=v; }); }
+    if(d.s0&&!one){ const x=P(d.s0), g=src().filter(y=>cp(y).big===big&&sub(y)===sub(x)), i=[...$('sB').querySelectorAll('[data-sg]')].find(y=>y.dataset.sg===sub(x)); if(i) i.value=same(g); } foot(); });
+  $('sB').addEventListener('focusin',e=>{ if(e.target.matches('input')) e.target.select(); });
+  if($('sA')) $('sA').onchange=()=>{ all=$('sA').checked; draw(); };
+  draw();
 }
 function noteForm(md){
   const p=P(md), old=p.note||'';
