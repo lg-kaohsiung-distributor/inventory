@@ -438,11 +438,11 @@ function productRow_(model) {
 
 /* 舊試算表自動補欄位，並放進 6 個客戶實際商品當範例；只會做一次 */
 var SAMPLES = [
-  ['GR-HL600MBN.AMCBTST', 'LG 冰箱 GR-HL600MBN 霧黑', '冰箱/LG', 1, '8806087950977'],
-  ['GN-HL567SVN.APZBTST', 'LG 冰箱 GN-HL567SVN 銀', '冰箱/LG', 1, '8806087951011'],
-  ['GN-L243SVN.APYBTST', 'LG 冰箱 GN-L243SVN 銀', '冰箱/LG', 1, '8806096561904'],
-  ['NR-B171TV-S1', 'Panasonic 冰箱 NR-B171TV 晶鈦銀', '冰箱/國際牌', 1, '8887549854897'],
-  ['AU-50BESH', 'SHARP 變頻室外機 AU-50BESH', '冷氣空調/夏普/室外機', 1, ''],
+  ['GR-HL600MBN.AMCBTST', 'LG 冰箱 GR-HL600MBN 霧黑', '冰箱/冷凍櫃｜LG', 1, '8806087950977'],
+  ['GN-HL567SVN.APZBTST', 'LG 冰箱 GN-HL567SVN 銀', '冰箱/冷凍櫃｜LG', 1, '8806087951011'],
+  ['GN-L243SVN.APYBTST', 'LG 冰箱 GN-L243SVN 銀', '冰箱/冷凍櫃｜LG', 1, '8806096561904'],
+  ['NR-B171TV-S1', 'Panasonic 冰箱 NR-B171TV 晶鈦銀', '冰箱/冷凍櫃｜國際牌', 1, '8887549854897'],
+  ['AU-50BESH', 'SHARP 變頻室外機 AU-50BESH', '空調/風扇｜夏普｜室外機', 1, ''],
   ['YDC-FR50', 'YAMADA YDC-FR50', '其他', 1, '']
 ];
 function upgrade_(needLock) {
