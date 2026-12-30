@@ -439,7 +439,7 @@ const cards=ps=>{ const n=k=>ps.filter(FT[k]).length, c=(k,v,t)=>'<button data-f
      +'<span class="c">'+(x.o90||'–')+'</span><span class="c">'+(x.last?String(x.last).replace(/(\d{4})(\d\d)(\d\d)/,'$1/$2/$3'):'–')+'</span><span class="c">'+(x.safe||'–')+'</span><span class="av"><b>'+x.on+'<em>'+UN(x)+'</em></b></span></button>'+(o?detail(x):''); };
   const HD='<div class="hd"><span>型號</span><span>近 3 個月出貨</span><span>上次進出</span><span>安全庫存</span><span>現有</span></div>', box=h=>'<div class="grp"><div class="its">'+HD+h+'</div></div>', emp=t=>'<div class="grp"><p class="emp">'+t+'</p></div>';
   const tg='<button class="tgl" data-n="all" aria-pressed="'+(sF==='all')+'">'+(sF==='all'?'✓ ':'')+'含沒庫存的</button>';
-  const inBig=all.filter(x=>cp(x).big===sBig); if(!inBig.length) sBig=sKind='';
+  const inBig=all.filter(x=>cp(x).big===sBig); if(sBig&&!inBig.length) sBig=sKind='';
   const base=sBig?inBig:all, cf=FT[sF==='low'?'all':sF];
   $('sRail').innerHTML=wide?'<button class="ra'+(sBig||q?'':' on')+'" data-n="home">全部種類</button>'+tiles(all,'big',cf,q?'':sBig,sF==='has'||sF==='slow'):'';
   const draw=(nav,html)=>{ if($('sNav')._h!==nav){ $('sNav').innerHTML=nav; $('sNav')._h=nav; } $('sList').innerHTML=html; };
