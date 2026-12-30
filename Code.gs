@@ -13,7 +13,7 @@
 var SHEET_NAME = '尚合雅 庫存系統（測試）';
 var TABS = {
   '商品': ['型號', '品名', '類別', '安全庫存', '條碼', '備註'],
-  '異動': ['時間', '類型', '型號', '數量', '序號', '訂單號', '預訂單號', '操作人', '備註', '批次', '狀態'],
+  '異動': ['時間', '類型', '型號', '數量', '序號', '訂單號', '預訂單號', '操作人', '備註', '批次', '狀態', '原因', '對象'],
   '預訂單': ['預訂單號', '建立時間', '型號', '數量', '客戶', '訂單號', '狀態', '更新時間', '操作人'],
   '訂單對照': ['訂單編號', '型號', '業務', '狀態'],
   'Health': ['日期', '請求', '寫入', '錯誤']
@@ -277,7 +277,7 @@ function rows_(tab) {
 }
 function readAll_() {
   var products = rows_('商品').map(function (r) { return { model: String(r[0]), name: String(r[1]), cat: String(r[2]), safe: r[3], codes: up_(r[4]).split(/[\s,、]+/).filter(String), note: String(r[5] == null ? '' : r[5]).trim() }; });
-  var moves = rows_('異動').map(function (r) { return { t: r[0], type: r[1], model: String(r[2]), qty: r[3], serial: String(r[4] || ''), order: r[5], resv: r[6], who: r[7], note: r[8], batch: String(r[9] || ''), state: String(r[10] || '') }; });
+  var moves = rows_('異動').map(function (r) { return { t: r[0], type: r[1], model: String(r[2]), qty: r[3], serial: String(r[4] || ''), order: r[5], resv: r[6], who: r[7], note: r[8], batch: String(r[9] || ''), state: String(r[10] || ''), why: String(r[11] || ''), to: String(r[12] || '') }; });
   var resvs = rows_('預訂單').map(function (r) { return { id: String(r[0]), t: r[1], model: String(r[2]), qty: Number(r[3]), cust: r[4], order: r[5], status: r[6], u: r[7], who: r[8] }; });
   return { products: products, moves: moves, resvs: resvs, stock: calcStock(products, moves, resvs) };
 }
@@ -316,7 +316,7 @@ function doGet(e) {
       ok: true, ver: 2,
       stock: d.stock.map(function (r) { return { model: r.model, name: r.name, cat: r.cat, safe: r.safe, on: r.on, rs: r.rs, av: r.av, low: r.low, codes: r.codes, note: r.note, serials: r.serials.slice(-300) }; }),
       resvs: d.resvs.filter(function (x) { return x.status === '保留中'; }).map(function (x) { return { id: x.id, t: fmt_(x.t), model: x.model, qty: x.qty, cust: x.cust, order: x.order }; }),
-      log: d.moves.filter(function (x) { return x.batch !== 'opening'; }).slice(-150).reverse().map(function (x) { return { t: fmt_(x.t), type: x.type, model: x.model, qty: x.qty, serial: x.serial, order: x.order, resv: x.resv, who: x.who, note: x.note, batch: x.batch, state: x.state }; }),
+      log: d.moves.filter(function (x) { return x.batch !== 'opening'; }).slice(-150).reverse().map(function (x) { return { t: fmt_(x.t), type: x.type, model: x.model, qty: x.qty, serial: x.serial, order: x.order, resv: x.resv, who: x.who, note: x.note, batch: x.batch, state: x.state, why: x.why, to: x.to }; }),
       today: cnt
     });
   } catch (err) { health_('err'); return out_({ ok: false, msg: String(err) }); }
@@ -359,9 +359,10 @@ function doPost(e) {
       }
       var c = checkBatch(d.stock, d.resvs, p);
       if (c.errors.length) return out_({ ok: false, msg: c.errors[0].msg, errors: c.errors });
+      if (/^其他/.test(String(p.why || '')) && !String(p.note || '').trim()) return out_({ ok: false, msg: '原因選「其他」時，請在備註寫一下是什麼情況' });
       if (p.test) return out_({ ok: true, test: true });
       var n = 0, rs = p.type === '銷貨' ? String(p.resv || '') : '';
-      append_('異動', c.rows.map(function (x) { n += x.qty; return [now, String(p.type), x.model, x.qty, x.serial, clean(up_(p.order), 30), clean(rs, 20), who, clean(p.note, 100), rid, '']; }), [3, 5]);
+      append_('異動', c.rows.map(function (x) { n += x.qty; return [now, String(p.type), x.model, x.qty, x.serial, clean(up_(p.order), 30), clean(rs, 20), who, clean(p.note, 100), rid, '', clean(p.why, 30), clean(p.to, 40)]; }), [3, 5, 6, 13]);
       if (rs) setResv_(rs, '已出貨', now);
       health_('write');
       return out_({ ok: true, n: n, msg: (p.type === '銷貨' ? '出貨' : p.type) + '完成，共 ' + n + ' 台' });
@@ -473,7 +474,7 @@ function upgrade_(needLock) {
     });
     append_('商品', CLIENT_STOCK.map(function (r) { return [r[0], r[1], r[2], 0, r[3], r[6] || '']; }), [1, 2, 5, 6]);
     var t0 = new Date(), open = CLIENT_STOCK.filter(function (r) { return r[4]; });
-    var row = function (m, q, s) { return [t0, '盤點調整', m, q, s, '', '', '系統匯入', '期初數量（12/15 庫存表）', 'opening', '']; }, all = [];
+    var row = function (m, q, s) { return [t0, '盤點調整', m, q, s, '', '', '系統匯入', '期初數量（12/15 庫存表）', 'opening', '', '', '']; }, all = [];
     open.forEach(function (r) {
       var sn = r[5] || []; sn.forEach(function (s) { all.push(row(r[0], 1, s)); });
       if (r[4] > sn.length) all.push(row(r[0], r[4] - sn.length, ''));
@@ -484,7 +485,7 @@ function upgrade_(needLock) {
     return;
   }
   a.getRange(1, 5, 1, 2).setValues([['條碼', '備註']]).setFontWeight('bold');
-  b.getRange(1, 10, 1, 2).setValues([['批次', '狀態']]).setFontWeight('bold');
+  b.getRange(1, 10, 1, 4).setValues([['批次', '狀態', '原因', '對象']]).setFontWeight('bold');
   var have = rows_('商品').map(function (r) { return up_(r[0]); });
   var add = SAMPLES.filter(function (r) { return have.indexOf(r[0]) < 0; });
   if (add.length) append_('商品', add, [1, 5]);
