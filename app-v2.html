@@ -146,9 +146,8 @@ nav button.on::before{content:"";position:absolute;top:0;width:26px;height:3px;b
 #pk .cg{border:0;box-shadow:none;padding:0;margin:0}
 .pn{margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--mute)}
 .basic #sSum{display:none}
-.fl2{font-size:13px;color:var(--mute);margin:12px 0 6px}.ch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.ch.s{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line);grid-template-columns:repeat(2,minmax(0,1fr))}
-.ch button{border:1px solid var(--line);background:var(--surface);border-radius:12px;min-height:42px;padding:6px 4px;font-size:14px;color:var(--ink)}.ch button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}.ch.s button.on{background:var(--accent-soft);color:var(--accent)}[hidden]{display:none!important}
-.lt small.wy{color:var(--ink);display:block}.ch.n4{grid-template-columns:repeat(2,minmax(0,1fr))}.ch.s.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.two{display:flex;gap:10px}.two>div{flex:1;min-width:0}[hidden]{display:none!important}
+.lt small.wy{color:var(--ink);display:block}
 .nt{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:start;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.nt b{font-weight:600;color:var(--ink);padding-top:2px}.nt p{margin:0;padding-top:2px;white-space:pre-line;overflow-wrap:anywhere;color:var(--ink)}.nt p.dim{color:var(--mute)}.nt .btn{white-space:nowrap}
 .its .nm small.hn{color:var(--warn)}
 #nT{width:100%;font:inherit;font-size:16px;line-height:1.5;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);resize:vertical}
@@ -247,7 +246,7 @@ dialog::backdrop{background:rgba(40,34,26,.45)}
     <div class="card">
       <label for="rModel">型號</label><select id="rModel"></select>
       <div class="row"><div style="flex:0 0 6.5em"><label for="rQty">數量</label><input id="rQty" type="number" inputmode="numeric" min="1" max="99" value="1"></div><div><label for="rCust">客戶（測試請填代號）</label><input id="rCust" maxlength="30" placeholder="例：測試客戶 C"></div></div>
-      <label for="rOrder">訂單號（可空白）</label><input id="rOrder" autocapitalize="characters" maxlength="20" placeholder="OR…">
+      <label for="rOrder">訂單號</label><input id="rOrder" autocapitalize="characters" maxlength="20" placeholder="OR…">
       <button class="btn rs" id="rGo" style="width:100%;margin-top:12px">建立預訂單</button>
       <div class="msg" id="rMsg"></div>
     </div>
@@ -543,7 +542,7 @@ function pick(title, cb, m){
 function addManual(m, md){
   const p=P(md), l=L[m]; if(locked(m)) return shut();
   if(m==='in'){
-    dlg('<h3>'+E(p.name)+'</h3>'+(l.cmp?'<label for="aE">進貨單應到幾台</label><input id="aE" type="number" inputmode="numeric" min="0" max="999" value="'+(l.exp[md]==null?'':l.exp[md])+'">':'')+'<label for="aQ">'+(l.cmp?'現在直接加入幾台（要用掃的就填 0）':'數量')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="999" value="'+(l.cmp?0:1)+'"><label for="aS">序號（可空白；多台用空白隔開，會以序號數量為準）</label><input id="aS" autocapitalize="characters" autocomplete="off"><div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
+    dlg('<h3>'+E(p.name)+'</h3>'+(l.cmp?'<label for="aE">進貨單應到幾台</label><input id="aE" type="number" inputmode="numeric" min="0" max="999" value="'+(l.exp[md]==null?'':l.exp[md])+'">':'')+'<label for="aQ">'+(l.cmp?'現在直接加入幾台（要用掃的就填 0）':'數量')+'</label><input id="aQ" type="number" inputmode="numeric" min="0" max="999" value="'+(l.cmp?0:1)+'"><label for="aS">序號（多台用空白隔開）</label><input id="aS" autocapitalize="characters" autocomplete="off"><div class="msg" id="aM"></div>'+btns(['x','取消'],['ok','加入','p']), a=>{
       if(a!=='ok') return; const sn=scanKit.up($('aS').value).split(/[\s,，、]+/).filter(Boolean), q=Number($('aQ').value), ex=l.cmp?$('aE').value:'';
       if(sn.some(s=>!/^[0-9A-Z*\-]{4,25}$/.test(s))) return say('aM','序號只能是英文和數字（4 到 25 碼）',0);
       if(!sn.length&&!(q>=0&&q<=999&&Math.floor(q)===q)) return say('aM','數量要是 0 到 999 的整數',0);
@@ -573,17 +572,17 @@ function review(m){
   const mods=[...new Set(l.items.map(x=>x.model))], bad=mods.map(x=>problems(m,x)&&P(x).name+'：'+problems(m,x)).filter(Boolean);
   if(bad.length) return dlg('<h3>還不能送出</h3>'+bad.map(b=>'<p class="bad">'+E(b)+'</p>').join('')+btns(['x','回去修改','p']));
   const ex=l.cmp?Object.keys(l.exp).map(md=>[md,countOf(m,md)-l.exp[md]]).filter(x=>x[1]):[], t=l.kind==='退貨'?'退貨入庫':NAME[m], W0=l.kind==='退貨'?null:WHY[m];
-  let big=W0&&(W0[l.big]?l.big:Object.keys(W0)[0]), sb=l.sub||'';
-  const draw=()=>{ const w=W0?W0[big]:{no:'訂單號'}, sel=(a,v,k)=>a.map(x=>'<button type="button" data-'+k+'="'+E(x)+'" aria-pressed="'+(x===v)+'"'+(x===v?' class="on"':'')+'>'+E(x)+'</button>').join('');
-    if(W0){ if(w.sub.indexOf(sb)<0) sb=w.sub[0]||''; $('cB').innerHTML=sel(Object.keys(W0),big,'big'); $('cS').innerHTML=sel(w.sub,sb,'sub'); $('cS').hidden=!w.sub.length; $('cB').className='ch n'+Object.keys(W0).length; $('cS').className='ch s n'+w.sub.length; }
-    $('cToW').hidden=!w.to; $('cTl').textContent=(w.to||'')+'（可空白）'; $('cOW').hidden=!w.no; $('cOl').textContent=(w.no||'')+'（可空白）'; $('cNl').textContent=big==='其他'?'備註（請寫是什麼情況）':'備註（可空白）'; };
+  const opt=W0?[].concat(...Object.keys(W0).map(b=>W0[b].sub.length?W0[b].sub.map(x=>[b,x]):[[b,'']])):[];
+  let big='', sb='';
+  const draw=()=>{ if(W0){ const o=opt[$('cY').selectedIndex]; big=o[0]; sb=o[1]; } const w=W0?W0[big]:{no:'訂單號'};
+    $('cToW').hidden=!w.to; $('cTl').textContent=w.to||''; $('cOW').hidden=!w.no; $('cOl').textContent=w.no||''; $('cN').placeholder=big==='其他'?'請寫是什麼情況':''; };
   dlg('<h3>確認'+t+' '+total(m)+' 台</h3>'+mods.map(md=>'<div class="li"><div style="flex:1">'+E(P(md).name)+'</div><b class="n">'+countOf(m,md)+' 台</b></div>').join('')
     +(ex.length?'<p class="er">跟進貨單不同：'+ex.map(x=>E(P(x[0]).name)+(x[1]<0?' 少 '+-x[1]:' 多 '+x[1])+' 台').join('、')+'。差異會寫進備註。</p>':'')
-    +(W0?'<div class="fl2">原因</div><div class="ch" id="cB"></div><div class="ch s" id="cS"></div>':'')+'<div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(l.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl">訂單號（可空白）</label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div><label for="cN" id="cNl">備註（可空白）</label><input id="cN" maxlength="50" value="'+E(l.note)+'"><label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
+    +(W0?'<label for="cY">原因</label><select id="cY">'+opt.map(o=>'<option'+(o[0]===l.big&&o[1]===l.sub?' selected':'')+'>'+E(o.filter(Boolean).join('：'))+'</option>').join('')+'</select>':'')+'<div class="two"><div id="cToW"><label for="cT" id="cTl"></label><input id="cT" maxlength="40" value="'+E(l.to||'')+'"></div><div id="cOW"><label for="cO" id="cOl"></label><input id="cO" maxlength="30" autocapitalize="characters" value="'+E(l.order)+'"></div></div><div class="two"><div><label for="cN">備註</label><input id="cN" maxlength="50" value="'+E(l.note)+'"></div><div><label for="cW">操作人</label><input id="cW" maxlength="20" placeholder="你的名字" value="'+E(inv.who())+'"></div></div><div class="msg" id="cM"></div>'+btns(['x','再看一下'],['ok','確認'+t,'p']), (a,b)=>{
     if(a!=='ok') return; const w=$('cW').value.trim(); if(!w){ say('cM','請填操作人，之後查紀錄才知道是誰',0); return $('cW').focus(); }
     const wd=W0?W0[big]:{no:1}; if(big==='其他'&&!$('cN').value.trim()){ say('cM','選「其他」時，請在備註寫一下是什麼情況',0); return $('cN').focus(); }
     inv.setWho(w); l.big=big||''; l.sub=sb; l.to=wd.to?$('cT').value.trim():''; l.order=wd.no?$('cO').value.trim():''; l.note=$('cN').value.trim(); l._ex=ex.map(x=>x[0].split('.')[0]+(x[1]<0?'少'+-x[1]:'多'+x[1])).join('、'); keep(m); submit(m,b); });
-  draw(); if(W0) $('db').querySelectorAll('.ch').forEach(c=>c.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.big){ if(big!==b.dataset.big){ $('cT').value=''; $('cO').value=''; } big=b.dataset.big; sb=''; } else sb=b.dataset.sub; draw(); say('cM',''); }));
+  draw(); if(W0) $('cY').addEventListener('change',()=>{ const was=big; draw(); if(big!==was){ $('cT').value=''; $('cO').value=''; } say('cM',''); });
 }
 function submit(m, btn){
   const l=L[m]; if(busy) return; if(!l.rid) l.rid=newRid(); keep(m); camOff();
@@ -614,7 +613,7 @@ $('sList').addEventListener('click', e=>{ const b=e.target.closest('[data-d]'); 
 $('addP').onclick=()=>prodForm({});
 function prodForm(p, cb){
   const c0=p.model&&p.cat?cp(p):(S.stock.filter(x=>sBig&&cp(x).big===sBig).map(cp).find(c=>(!sBr||c.br===sBr)&&(!sKind||sKind.indexOf(c.kind)>-1&&(sKind.indexOf(c.br)>-1)))||{big:'',br:'',kind:''}), uq=k=>[...new Set(S.stock.map(x=>cp(x)[k]).filter(Boolean))], bs=[...new Set(BIG.concat(uq('big')))], dl=(id,k)=>'<datalist id="'+id+'">'+uq(k).map(c=>'<option value="'+E(c)+'">').join('')+'</datalist>';
-  dlg('<h3>'+(p.edit?'修改商品':'新增商品')+'</h3><label for="pM">型號</label><input id="pM" autocapitalize="characters" autocomplete="off" maxlength="40" value="'+E(p.model||'')+'"'+(p.edit?' disabled':'')+' placeholder="例：GN-L243SVN"><label for="pN">品名（可空白，會用型號）</label><input id="pN" maxlength="60" value="'+E(p.name||'')+'"><label for="pC">大類</label><select id="pC">'+bs.map(b=>'<option'+(b===(c0.big||'其他')?' selected':'')+'>'+E(b)+'</option>').join('')+'</select><div class="row"><div><label for="pBr">品牌（可空白）</label><input id="pBr" list="pBrs" maxlength="12" value="'+E(c0.br)+'">'+dl('pBrs','br')+'</div><div><label for="pK">小類（可空白）</label><input id="pK" list="pKs" maxlength="16" value="'+E(c0.kind)+'">'+dl('pKs','kind')+'</div></div><div class="row"><div><label for="pS">安全庫存</label><input id="pS" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe==null?0:p.safe)+'"></div></div>'+(p.edit?'':'<label for="pB">商品條碼（可空白）</label><input id="pB" maxlength="40" autocomplete="off" value="'+E(p.code||'')+'">')+'<div class="msg" id="pMsg"></div>'+btns(['x','取消'],['ok',p.edit?'儲存':'新增','p']), (a,b)=>{
+  dlg('<h3>'+(p.edit?'修改商品':'新增商品')+'</h3><label for="pM">型號</label><input id="pM" autocapitalize="characters" autocomplete="off" maxlength="40" value="'+E(p.model||'')+'"'+(p.edit?' disabled':'')+' placeholder="例：GN-L243SVN"><label for="pN">品名</label><input id="pN" maxlength="60" value="'+E(p.name||'')+'"><label for="pC">大類</label><select id="pC">'+bs.map(b=>'<option'+(b===(c0.big||'其他')?' selected':'')+'>'+E(b)+'</option>').join('')+'</select><div class="row"><div><label for="pBr">品牌</label><input id="pBr" list="pBrs" maxlength="12" value="'+E(c0.br)+'">'+dl('pBrs','br')+'</div><div><label for="pK">小類</label><input id="pK" list="pKs" maxlength="16" value="'+E(c0.kind)+'">'+dl('pKs','kind')+'</div></div><div class="row"><div><label for="pS">安全庫存</label><input id="pS" type="number" inputmode="numeric" min="0" max="999" value="'+(p.safe==null?0:p.safe)+'"></div></div>'+(p.edit?'':'<label for="pB">商品條碼</label><input id="pB" maxlength="40" autocomplete="off" value="'+E(p.code||'')+'">')+'<div class="msg" id="pMsg"></div>'+btns(['x','取消'],['ok',p.edit?'儲存':'新增','p']), (a,b)=>{
     if(a!=='ok') return; const o={a:'product',edit:!!p.edit,model:$('pM').value.trim(),name:$('pN').value.trim()||$('pM').value.trim().toUpperCase(),cat:[$('pC').value,$('pBr').value.trim().replace(/｜/g,' '),$('pK').value.trim().replace(/｜/g,' ')].join('｜').replace(/｜+$/,''),safe:$('pS').value===''?0:Number($('pS').value),code:p.edit?'':$('pB').value.trim()};
     send(o,b).then(d=>{ if(!d.ok) return say('pMsg',d.msg,0); toast('✔ '+d.msg,1); shut(); return load().then(()=>cb&&cb(d.model)); }).catch(err=>say('pMsg',neterr(err),0)); });
 }
@@ -625,7 +624,7 @@ function noteForm(md){
 }
 function count(md){
   const p=P(md), lo=Math.max(0,p.on-p.serials.length), rid=newRid();
-  dlg('<h3>盤點　'+E(p.name)+'</h3><p class="dim" style="font-size:13px">系統現有 '+p.on+' 台。照現場實際狀況改，差額會自動算。</p>'+(p.serials.length?'<div class="dim" style="font-size:13px">找不到的序號請取消勾選</div>'+p.serials.map(s=>'<label class="ck"><input type="checkbox" checked value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+'<label for="kQ">'+(p.serials.length?'沒有登記序號的，實際有幾台':'實際有幾台')+'</label><input id="kQ" type="number" inputmode="numeric" min="0" max="999" value="'+lo+'"><label for="kN">原因（可空白）</label><input id="kN" maxlength="50"><label for="kW">操作人</label><input id="kW" maxlength="20" value="'+E(inv.who())+'"><div class="msg" id="kM"></div>'+btns(['x','取消'],['ok','儲存盤點','p']), (a,b)=>{
+  dlg('<h3>盤點　'+E(p.name)+'</h3><p class="dim" style="font-size:13px">系統現有 '+p.on+' 台。照現場實際狀況改，差額會自動算。</p>'+(p.serials.length?'<div class="dim" style="font-size:13px">找不到的序號請取消勾選</div>'+p.serials.map(s=>'<label class="ck"><input type="checkbox" checked value="'+E(s)+'">'+E(s)+'</label>').join(''):'')+'<label for="kQ">'+(p.serials.length?'沒有登記序號的，實際有幾台':'實際有幾台')+'</label><input id="kQ" type="number" inputmode="numeric" min="0" max="999" value="'+lo+'"><label for="kN">原因</label><input id="kN" maxlength="50"><label for="kW">操作人</label><input id="kW" maxlength="20" value="'+E(inv.who())+'"><div class="msg" id="kM"></div>'+btns(['x','取消'],['ok','儲存盤點','p']), (a,b)=>{
     if(a!=='ok') return; const w=$('kW').value.trim(), q=$('kQ').value; if(q==='') return say('kM','請填實際數量',0); if(!w) return say('kM','請填操作人',0); inv.setWho(w);
     send({a:'count',model:md,loose:Number(q),missing:[...$('db').querySelectorAll('.ck input:not(:checked)')].map(i=>i.value),note:$('kN').value.trim(),rid},b).then(d=>{ if(!d.ok) return say('kM',d.msg,0); shut(); toast('✔ '+d.msg,1); return load(); }).catch(err=>say('kM',neterr(err),0)); });
 }
