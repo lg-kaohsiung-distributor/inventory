@@ -467,7 +467,7 @@ function feed(m, raws, src){
   }
   const n=Object.assign({},w||{},u,{t:now}); if(u.model){ delete n.ean; delete n.newModel; } if(w&&w.serial&&u.serial&&w.serial.indexOf('*')<0) n.serial=w.serial;
   const same=w&&id(w)===id(n)&&w.serial===n.serial; W[m]=n;
-  if(n.model&&n.serial) commit(m); else { if(!same){ if(src==='cam') scanKit.beep(true); flash(m, n.serial?'讀到序號 '+n.serial+'，還缺商品條碼':'讀到商品，還缺序號（S/N）',''); renderWork(m); renderList(m); } }
+  if(n.model&&n.serial) commit(m); else { if(same&&src==='photo') flash(m, n.serial?'還是只讀到序號，請拍商品條碼或直接選型號':'只讀到商品條碼，沒讀到序號。請把 S/N 那排條碼完整拍進去，或直接輸入','b'); if(!same){ if(src==='cam') scanKit.beep(true); flash(m, n.serial?'讀到序號 '+n.serial+'，還缺商品條碼':'讀到商品，還缺序號（S/N）',''); renderWork(m); renderList(m); } }
 }
 function commit(m, noSerial){
   const w=W[m]; if(!w||!w.model) return; const l=L[m], lo=w.fill&&!noSerial&&l.items.find(x=>x.model===w.model&&!x.serial), er=add(m,w.model,noSerial?'':w.serial);
